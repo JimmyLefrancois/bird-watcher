@@ -112,8 +112,9 @@
 </template>
 
 <script setup>
+import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
 import {birdsList} from '@/conf/birds.js'
-import {sortBirds} from "@/helpers/birdHelpers";
+import {createObservedBird, sortBirds} from "@/helpers/birdHelpers";
 import BirdItemRow from "@/components/BirdItemRow";
 import EndObservation from "@/components/Dialogs/EndObservation.vue";
 import {useObservationsStore} from "@/store/observations";
@@ -124,7 +125,6 @@ import {useSnackbarStore} from "@/store/snackbar";
 import AddCommentaireToObservation from "@/components/Dialogs/AddCommentaireToObservation.vue";
 import LocationName from "@/components/LocationName.vue";
 import {ref, watch} from "vue";
-import {format} from "date-fns";
 import BirdInformations from "@/components/BirdInformations.vue";
 import {useGeolocationStore} from "@/store/geolocation";
 import GeoLocation from "@/components/GeoLocation.vue";
@@ -146,17 +146,6 @@ const displayBirdRemoveDialog = ref(false)
 const observationLoader = ref(false)
 const expanded = ref([])
 const selectedBird = ref(null)
-const headers = ref([{title: 'Nom', key: 'id'}, {title: 'Compteur', key: 'count'}])
-
-function normalizedFilter(itemTitle, queryText, item) {
-  const bird = normalizeText(item.raw.text)
-  const birdQuery = normalizeText(queryText)
-  return bird.indexOf(birdQuery) > -1
-}
-
-function normalizeText(text) {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-zA-Z0-9 ]/g, ' ')
-}
 
 async function finaliseObservation() {
   observationLoader.value = true
@@ -193,13 +182,8 @@ watch(
   () => selectedBird.value,
   (id) => {
     if (id !== null) {
-      document.activeElement.blur();
-      const birdToAdd = {id: id, date: format(new Date(), "yyyy-MM-dd'T'HH:mm"), customId: crypto.randomUUID()}
-      currentObservationListItem.value.observedBirds.push()
-      if (isUsingGeolocation.value) {
-        birdToAdd.longitude = coordinates.value.longitude
-        birdToAdd.latitude = coordinates.value.latitude
-      }
+      document.activeElement?.blur?.()
+      const birdToAdd = createObservedBird(id, isUsingGeolocation.value ? coordinates.value : null)
       currentObservationListItem.value.observedBirds.push(birdToAdd)
       updateBirdsListFromCurrentObservation(currentObservationListItem.value)
       selectedBird.value = null
