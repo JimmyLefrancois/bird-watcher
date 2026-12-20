@@ -10,6 +10,8 @@
       >
         <v-text-field
           v-model="user.email"
+          type="email"
+          autocomplete="email"
           :error-messages="v$.email.$errors.map(e => e.$message)"
           required
           label="Adresse e-mail"
@@ -20,6 +22,7 @@
         <v-text-field
           class="mt-3"
           v-model="user.password"
+          autocomplete="current-password"
           :error-messages="v$.password.$errors.map(e => e.$message)"
           prepend-inner-icon="mdi-lock-outline"
           :required="true"
@@ -35,10 +38,10 @@
           :loading="userLoader"
           :disabled="userLoader"
           :block="true"
-          color="#9DA65D"
+          color="themeDarkGreenColor"
           elevation="3"
           size="large"
-          @click="logUser"
+          type="submit"
         >
           Me connecter
         </v-btn>
@@ -46,7 +49,7 @@
     </v-card-text>
     <v-card-text class="text-center pt-1">
       <router-link
-        style="color: #9DA65D"
+        style="color: rgb(var(--v-theme-themeDarkGreenColor))"
         class="text-decoration-none"
         :to="{'name': 'reset'}"
       >
@@ -60,7 +63,7 @@
         :to="{'name': 'creer-mon-compte'}"
       >
         Vous n'avez pas encore de compte ? <br>
-        Créez le dès maintenant !
+        Créez-le dès maintenant !
       </router-link>
     </v-card-text>
     <v-card-text
@@ -100,7 +103,7 @@ const userLoader = ref(false)
 const rules = {
   email: {
     required: helpers.withMessage('Le champ adresse e-mail est obligatoire.', required),
-    email: helpers.withMessage('Le format de votre adresse e-mail incorrect.', email)
+    email: helpers.withMessage('Le format de votre adresse e-mail est incorrect.', email)
   },
   password: {
     required: helpers.withMessage('Le champ mot de passe est obligatoire.', required)
@@ -110,6 +113,7 @@ const rules = {
 const v$ = useVuelidate(rules, user.value)
 
 async function loginAsAnonymousUser() {
+  if (userLoader.value) return
   userLoader.value = true
   try {
     await loginAsAnonymous()
@@ -119,16 +123,19 @@ async function loginAsAnonymousUser() {
     })
     await router.push({'name': 'accueil'})
   } catch (error) {
-    errorSnackbar()
+    errorSnackbar('Connexion invitée impossible. Vérifiez le réseau et réessayez.')
+  } finally {
+    userLoader.value = false
   }
-  userLoader.value = false
 }
 
 async function logUser() {
+  if (userLoader.value) return
   v$.value.$touch()
   if (!v$.value.$invalid) {
     userLoader.value = true
     try {
+      if (!await userStore.confirmGuestExit('Changer de compte')) return
       await loginWithEmail(user.value)
       updateSnackbar({
         type: 'success',
@@ -137,8 +144,9 @@ async function logUser() {
       await router.push({'name': 'accueil'})
     } catch (error) {
       errorSnackbar('Combinaison e-mail/mot de passe incorrecte')
+    } finally {
+      userLoader.value = false
     }
-    userLoader.value = false
   }
 }
 </script>

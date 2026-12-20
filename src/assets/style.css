@@ -1,22 +1,122 @@
-/*input[type="datetime-local"]{*/
-/*    align-items: center;*/
-/*    color: inherit;*/
-/*    column-gap: 2px;*/
-/*    display: flex;*/
-/*    flex-wrap: wrap;*/
-/*    letter-spacing: 0.009375em;*/
-/*    opacity: var(--v-high-emphasis-opacity);*/
-/*    min-height: max(var(--v-input-control-height, 56px), 1.5rem + var(--v-field-input-padding-top) + var(--v-field-input-padding-bottom));*/
-/*    min-width: 0;*/
-/*    padding-inline: var(--v-field-padding-start) var(--v-field-padding-end);*/
-/*    padding-top: var(--v-field-input-padding-top);*/
-/*    padding-bottom: var(--v-field-input-padding-bottom);*/
-/*    position: relative;*/
-/*    width: 100%;*/
-/*}*/
-/*::-webkit-calendar-picker-indicator{*/
-/*    background-color: #ffffff;*/
-/*    padding: 5px;*/
-/*    cursor: pointer;*/
-/*    border-radius: 3px;*/
-/*}*/
+/* Les libellés de champ restent lisibles sur le fond clair de Vuetify. */
+.v-application .v-input .v-messages,
+.v-application .v-input .v-counter,
+.v-application .v-field .v-label,
+.v-application .v-selection-control .v-label {
+  opacity: 1;
+}
+.v-application .v-field:not(.v-field--error) .v-label {
+  color: rgb(var(--v-theme-themeBlackColor));
+}
+.v-application .v-btn:focus-visible {
+  outline: 3px solid rgb(var(--v-theme-themeBlackColor));
+  outline-offset: 2px;
+}
+
+/* Carnet de terrain */
+.v-application.field-book {
+  background: #f3f4ec url('/background.jpg') repeat;
+  color: #202e24;
+}
+.field-book .field-layout > .v-col-md-6 { max-width: 640px; flex-basis: 100%; }
+.field-book .v-btn, .v-overlay .v-btn {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+.field-book .v-btn:not(.v-btn--icon), .v-overlay .v-btn:not(.v-btn--icon) { border-radius: 12px; }
+.field-book .brand, .page-title, .journal-heading h1 {
+  font: bold 26px/1.15 Georgia, serif;
+  letter-spacing: -.5px;
+}
+.field-book .v-app-bar.marsh-header {
+  background: linear-gradient(90deg, #eff1df clamp(49%, 240px, 66%), transparent max(72%, 250px)),
+              #eff1df url('./roseliere.svg') right center / auto 100% no-repeat;
+  color: #23372b;
+  border-bottom: 1px solid #dce1d7;
+}
+.field-book .marsh-header .brand {
+  margin-inline-start: 0;
+  font-size: clamp(18px, 5.5vw, 22px);
+  line-height: 1.15;
+}
+.brand .guest-brand {
+  min-height: 48px;
+  vertical-align: middle;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.guest-label { margin-inline-start: 6px; font: 500 13px/1.2 Roboto, sans-serif; letter-spacing: 0; }
+.paper, .field-book .v-main .v-card {
+  background: white;
+  border: 1px solid #dce1d7;
+  border-radius: 18px;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.field-book .v-card-title { white-space: normal; line-height: 1.35; }
+.new-trip, .edit-trip, .journal { padding: 16px; }
+.trip-options { margin: 8px 0 16px; display: grid; gap: 10px; }
+.trip-options .v-btn { min-height: 66px; padding: 8px 12px; border-color: #b7c1af; }
+.trip-options .v-btn__content { width: 100%; gap: 12px; justify-content: start; text-align: left; font-size: 16px; }
+.trip-options small { display: block; font-size: 14px; font-weight: 400; }
+.trip-options .v-icon:last-child { margin-left: auto; }
+.trip-options [aria-pressed=true] { background: #eef3e4; border: 2px solid #657637; }
+.journal-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.journal-heading .v-btn { min-height: 44px; padding: 0 4px; }
+.field-book .v-main .journal-entry { border: 0; border-top: 1px solid #dce1d7; border-radius: 0; padding: 8px 0; }
+.journal-entry .v-card-title, .journal-entry .v-card-subtitle, .journal-entry .v-card-actions { padding-inline: 0; }
+.record-name { font-weight: 650; font-size: 18px; }
+.journal-entry .v-card-actions { min-height: 44px; flex-wrap: wrap; }
+.journal-entry .v-card-actions .v-btn { min-height: 44px; font-size: 14px; }
+.field-book .v-main .v-field { box-shadow: none; border-radius: 12px; border: 1px solid #adb9a7; }
+/* Centrer les icônes de 20 px entre deux marges identiques, au-dessus des gestes système. */
+.field-book {
+  --nav-height: max(50px, 20px + 2 * env(safe-area-inset-bottom, 0px));
+  --nav-extra: calc(var(--nav-height) - 50px);
+}
+.field-book .v-bottom-navigation {
+  background: white;
+  box-shadow: inset 0 1px #dce1d7;
+  height: var(--nav-height) !important;
+}
+.field-book .v-bottom-navigation__content > .v-btn {
+  flex: 1 1 0;
+  padding: 0 2px;
+  font-size: clamp(12px, 3.4vw, 13px);
+  color: #455549;
+}
+.field-book .v-bottom-navigation .v-btn__content { align-items: center; gap: 5px; }
+.field-book .v-bottom-navigation .nav-label { line-height: 20px; }
+.field-book .v-bottom-navigation .v-icon { font-size: 20px; }
+.field-book .v-bottom-navigation .v-btn--active {
+  color: #485a22 !important;
+  box-shadow: inset 0 3px #657637;
+}
+.field-book .v-bottom-navigation .v-btn--active:not(:hover, :focus-visible) .v-btn__overlay { opacity: 0; }
+html, body { background: #f3f4ec; }
+.field-book .v-application__wrap { min-height: 100dvh; }
+.field-book :is(.page-title, .journal-heading h1, .trip h1, .record-name, .v-main h2, .v-main h3, .v-main .v-card-title),
+.v-overlay .v-card :is(h2, h3, .v-card-title) {
+  color: #56682e !important;
+  font-family: Georgia, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.025em;
+}
+.field-book .v-main .v-card-title { line-height: 1.25; }
+.field-book .v-main { margin-bottom: var(--nav-extra); }
+.field-book .page-title { margin-bottom: 10px; }
+.field-book .trip-options .v-btn__content { display: flex; flex: 1; }
+.field-book .trip-options .v-btn { display: flex; }
+.field-book .v-field__outline { border-radius: inherit; }
+.field-book .v-field--filled .v-field__outline { display: none; }
+.field-book .v-field--focused { outline: 2px solid #657637; }
+.field-book .v-card-actions { flex-wrap: wrap; }
+.field-book .v-main .v-btn--block { min-height: 44px; }
+@media (max-width: 380px) {
+  .field-book .v-main > .v-container { padding-inline: 12px; }
+  .edit-trip { padding: 10px; }
+}
+.field-book .v-main :is(button, input, a) { scroll-margin-block: 124px 86px; }
+.field-book .counting button { scroll-margin-bottom: 156px; }
+.field-book .v-main .v-card .v-btn--variant-elevated, .field-book .paper .v-btn--variant-elevated { box-shadow: none; }

@@ -4,9 +4,10 @@
       <v-btn
         v-if="mode === 'condensed'"
         v-bind="props"
-        size="small"
+        size="44"
         color="themeLightgreenColor"
         icon="mdi-plus"
+        aria-label="Ajouter un lieu"
       />
       <v-btn
         v-else
@@ -18,7 +19,7 @@
         :disabled="observationLoader"
         :loading="observationLoader"
         class="mt-3"
-        text="Ajouter un lieu d'observation"
+        text="Ajouter un lieu"
       />
     </template>
 
@@ -29,6 +30,7 @@
       >
         <v-btn
           icon="mdi-close"
+          aria-label="Fermer"
           @click="closeModal(isActive)"
         />
       </v-toolbar>
@@ -57,7 +59,7 @@
               :loading="observationLoader"
               :disabled="observationLoader"
             >
-              Ajouter le lieu d'observation
+              Ajouter le lieu
             </v-btn>
           </v-form>
         </v-card-text>

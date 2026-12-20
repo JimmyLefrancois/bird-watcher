@@ -194,4 +194,22 @@ describe('Séparation des sessions', () => {
     await publish('observations', 'alice', [draft])
     expect(observations.currentObservation).toBe(draft.id)
   })
+
+  it.each(['observations', 'places'])('relance la lecture après un refus (%s)', async name => {
+    await connect('alice')
+    const store = name === 'places' ? places : observations
+    const key = name === 'places' ? 'observationsPlacesList' : 'observationsList'
+    expect(store[key]).toBeNull()
+    const old = listeners.find(l => l.query.name === name)
+    old.error(new Error('lecture'))
+    expect(store.loadFailed).toBe(true)
+    store.retry()
+    await nextTick()
+    expect(old.stop).toHaveBeenCalled()
+    expect(store.loadFailed).toBe(false)
+    await publish(name, 'alice', [])
+    expect(store[key]).toEqual([])
+    await connect('bob')
+    expect(store[key]).toBeNull()
+  })
 })

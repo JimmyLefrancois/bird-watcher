@@ -1,13 +1,14 @@
 <template>
   <v-card-title
     class="font-weight-regular pb-0 pt-0 mb-2"
-    style="background-color: #6C733D"
   >
-    <v-row justify="space-between">
-      <v-col cols="10">
+    <v-row
+      class="place-heading"
+      align="center"
+    >
+      <v-col class="place-title">
         <span
-          style="font-size: 16px"
-          class="text-white"
+          class="record-name"
         >
           <LocationName
             :observation="observation"
@@ -16,8 +17,9 @@
           />
         </span>
       </v-col>
-      <v-col cols="2">
+      <v-col cols="auto">
         <RemoveObservation
+          :observation="observation"
           :observation-loader="observationLoader"
           @remove-observation="deleteObservation(observation)"
           mode="condensed"
@@ -26,7 +28,7 @@
     </v-row>
   </v-card-title>
   <v-card-subtitle
-    style="font-size: 14px; opacity: 1"
+    style="font-size: 14px; opacity: 1; white-space: normal"
   >
     <p class="mb-1">
       <LocationType
@@ -39,6 +41,7 @@
       >
         {{ birdsFromObservation.length }} espèce<span v-if="birdsFromObservation.length > 1">s</span>
       </span>
+      · {{ observation.observedBirds.length }} oiseau<span v-if="observation.observedBirds.length > 1">x</span>
     </p>
     <p>Du {{ format(observation.startDate, 'dd/MM/yyy HH:mm') }} au {{ format(observation.endDate, 'dd/MM/yyy HH:mm') }}</p>
   </v-card-subtitle>
@@ -65,17 +68,13 @@
       color="themeDarkGreenColor"
       variant="text"
       size="small"
+      :aria-expanded="show"
+      :append-icon="show ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+      class="text-none"
       @click="show = !show"
     >
-      Voir les espèces observées
+      {{ show ? 'Masquer les espèces' : 'Voir les espèces' }}
     </v-btn>
-
-    <v-spacer />
-
-    <v-btn
-      :icon="show ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-      @click="show = !show"
-    />
   </v-card-actions>
   <v-expand-transition>
     <div v-show="show">
@@ -129,6 +128,7 @@ const props = defineProps({
 const birdsFromObservation = getBirdsFromObservation(props.observation)
 
 async function deleteObservation(observation) {
+  if (observationLoader.value) return
   observationLoader.value = true
   try {
     await removeObservation(observation)
@@ -152,4 +152,9 @@ async function deleteObservation(observation) {
 .v-btn--icon.v-btn--density-default {
   height: auto;
 }
+</style>
+
+<style scoped>
+.place-title { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.place-heading { flex-wrap: nowrap; }
 </style>

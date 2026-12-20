@@ -12,11 +12,14 @@
       color="themeWhiteColor"
     >
       Une nouvelle version de Plumes en vue est disponible.
-      <span
+      <button
+        type="button"
         style="font-size: 15px; color: #6C733D"
         class="font-weight-bold text-decoration-underline"
         @click="updateAndClose()"
-      >Actualiser</span>
+      >
+        Actualiser
+      </button>
     </v-alert>
   </div>
 </template>

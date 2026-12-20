@@ -1,57 +1,62 @@
 <template>
-  <v-dialog width="500">
+  <v-dialog max-width="420">
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
         prepend-icon="mdi-check"
-        color="themeLightgreenColor"
-        elevation="2"
-        height="100%"
-        :block="true"
+        color="themeDarkGreenColor"
+        variant="outlined"
+        class="text-none"
+        height="48"
         :disabled="observationLoader"
-        :loading="observationLoader"
         text="Finaliser la sortie"
       />
     </template>
-
     <template #default="{ isActive }">
-      <v-card title="Terminer la sortie en cours">
+      <v-card rounded="lg">
         <v-card-text>
-          Souhaitez-vous finaliser la sortie en cours ?
-        </v-card-text>
-
-        <v-card-actions>
-          <v-spacer />
+          <h2 class="text-h6 mb-2">
+            Terminer la sortie ?
+          </h2>
+          <strong style="overflow-wrap: anywhere">
+            <LocationName :observation="observation" />
+          </strong>
+          <p>{{ summary }}</p>
+          <p class="my-3">
+            {{ local ? 'La sortie sera conservée sur cet appareil en attendant la confirmation du serveur.' : 'La sortie sera enregistrée dans votre historique.' }}
+          </p>
           <v-btn
-            color="red"
-            prepend-icon="mdi-cancel"
-            @click="isActive.value = false"
-          >
-            Annuler
-          </v-btn>
-          <v-btn
+            block
+            class="text-none mb-2"
+            color="themeDarkGreenColor"
             :disabled="observationLoader"
             :loading="observationLoader"
-            color="green"
-            prepend-icon="mdi-check"
-            @click="endObservation"
+            @click="emit('endObservation')"
           >
-            Finaliser
+            Finaliser la sortie
           </v-btn>
-        </v-card-actions>
+          <v-btn
+            block
+            variant="text"
+            class="text-none"
+            :disabled="observationLoader"
+            @click="isActive.value = false"
+          >
+            Continuer le comptage
+          </v-btn>
+        </v-card-text>
       </v-card>
     </template>
   </v-dialog>
 </template>
 
 <script setup>
-
-  const emit = defineEmits(['endObservation'])
-  defineProps({
-    observationLoader: {type: Boolean, default: null}
-  })
-
-  function endObservation() {
-      emit('endObservation')
-  }
+import LocationName from '@/components/LocationName.vue'
+const emit = defineEmits(['endObservation'])
+defineProps({
+  observationLoader: Boolean,
+  observation: {type: Object, required: true},
+  local: Boolean,
+  summary: {type: String, required: true}
+})
 </script>

@@ -6,8 +6,9 @@
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
-        color="themeLightgreenColor"
-        density="comfortable"
+        :aria-label="'Commenter cet oiseau · ' + findBirdInBirdsList(bird.id).text"
+        color="themeDarkGreenColor"
+        size="44"
         :icon="selectedBird.commentaire ? 'mdi-comment-text' : 'mdi-comment'"
         class="me-auto pa-1"
       />
@@ -28,7 +29,7 @@
           />
           <div class="d-flex justify-space-between mt-5">
             <v-btn
-              color="red"
+              color="error"
               variant="outlined"
               prepend-icon="mdi-cancel"
               @click="isActive.value = false"
@@ -37,7 +38,7 @@
             </v-btn>
             <v-btn
               variant="outlined"
-              color="themeLightgreenColor"
+              color="themeDarkGreenColor"
               prepend-icon="mdi-check"
               @click="addCommentaire(isActive)"
             >
@@ -51,6 +52,7 @@
 </template>
 
 <script setup>
+import {findBirdInBirdsList} from '@/helpers/birdHelpers'
 import {computed, ref} from 'vue'
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";

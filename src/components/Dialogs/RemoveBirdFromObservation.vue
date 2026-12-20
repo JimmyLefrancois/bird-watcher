@@ -3,8 +3,10 @@
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
-        color="red"
-        density="comfortable"
+        :aria-label="'Retirer cet oiseau · ' + species"
+        color="error"
+        variant="text"
+        size="44"
         icon="mdi-delete"
       />
     </template>
@@ -18,7 +20,7 @@
         <v-card-actions>
           <v-spacer />
           <v-btn
-            color="red"
+            color="error"
             prepend-icon="mdi-cancel"
             @click="isActive.value = false"
           >
@@ -27,7 +29,7 @@
           <v-btn
             :disabled="observationLoader"
             :loading="observationLoader"
-            color="green"
+            color="themeDarkGreenColor"
             prepend-icon="mdi-check"
             @click="removeBirdFromObservation"
           >
@@ -40,6 +42,7 @@
 </template>
 
 <script setup>
+defineProps({species: {type: String, required: true}})
 import { useObservationsStore } from "@/store/observations";
 import {storeToRefs} from "pinia";
 const store = useObservationsStore()

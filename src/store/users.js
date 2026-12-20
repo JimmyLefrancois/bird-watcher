@@ -16,7 +16,27 @@ export const useUsersStore = defineStore('users', () => {
   const currentUser = ref(null)
   const userKey = ref(null)
 
+  const guestExit = ref(null)
+  let resolveExit
+
+  // Ne pas se fier à une liste encore en chargement ou incomplète hors ligne.
+  function confirmGuestExit(action) {
+    if (!currentUser.value?.isAnonymous) return Promise.resolve(true)
+    if (resolveExit) return Promise.resolve(false)
+    guestExit.value = {action, uid: currentUser.value.uid}
+    return new Promise(resolve => { resolveExit = resolve })
+  }
+
+  function answerGuestExit(leave = false) {
+    if (!resolveExit) return
+    const sameGuest = currentUser.value?.isAnonymous && currentUser.value.uid === guestExit.value.uid
+    resolveExit(leave === true && !!sameGuest)
+    resolveExit = null
+    guestExit.value = null
+  }
+
   function setCurrentUser(user) {
+    if (guestExit.value && (user?.uid !== guestExit.value.uid || !user?.isAnonymous)) answerGuestExit()
     currentUser.value = user
     userKey.value = user ? user.uid + user.isAnonymous : null
   }
@@ -30,11 +50,10 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function resetPassword(email) {
-    console.log(email)
     try {
       await sendPasswordResetEmail(auth, email)
     } catch (error) {
-      console.log(error)
+      if (error.code !== 'auth/user-not-found') throw error
     }
   }
 
@@ -43,11 +62,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function loginAsAnonymous() {
-    try {
-      await signInAnonymously(auth)
-    } catch (error) {
-      console.log(error)
-    }
+    await signInAnonymously(auth)
   }
 
   async function createAccount(user) {
@@ -77,6 +92,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   return {
+    guestExit, confirmGuestExit, answerGuestExit,
     currentUser, loginWithEmail, loginAsAnonymous, fetchUser, createAccount, logout, userKey, removeAccount, linkAnonymousAccountToCreatedAccount, resetPassword
   }
 })

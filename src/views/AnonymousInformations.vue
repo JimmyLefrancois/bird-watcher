@@ -1,22 +1,17 @@
-<template class="anonymous-infos">
+<template>
   <v-dialog
     transition="dialog-top-transition"
     :fullscreen="true"
   >
     <template #activator="{ props }">
-      <v-alert
-        class="mt-2"
-        variant="tonal"
+      <button
+        v-bind="props"
+        type="button"
+        class="guest-brand"
       >
-        Vous êtes connecté en tant qu'invité.<br>
-        <p
-          v-bind="props"
-          class="text-decoration-underline"
-          style="cursor: pointer"
-        >
-          En savoir +
-        </p>
-      </v-alert>
+        <slot />
+        <small class="guest-label">(Invité)</small>
+      </button>
     </template>
     <template #default="{ isActive }">
       <v-card>
@@ -46,7 +41,7 @@
           </p>
           <v-btn
             @click="isActive.value = false"
-            color="#9DA65D"
+            color="themeDarkGreenColor"
             class="mt-3"
             :block="true"
             :to="{name: 'creer-mon-compte'}"

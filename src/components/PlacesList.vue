@@ -2,15 +2,16 @@
   <v-card
     class="mx-auto"
   >
-    <v-card-title
-      style="color: #6C733D"
-      class="pb-0"
-    >
-      Vos lieux d'observations
-    </v-card-title>
     <v-card-text class="pb-0">
+      <CollectionState
+        :failed="observationPlaceStore.loadFailed"
+        :loading="!observationPlaceStore.observationsPlacesList"
+        label="les lieux"
+        @retry="observationPlaceStore.retry"
+      />
       <v-data-table
         v-if="observationsPlacesList?.length > 0"
+        class="place-table"
         :items="observationsPlacesList"
         :items-per-page="-1"
         item-value="id"
@@ -19,9 +20,12 @@
       >
         <template #item="{ item }">
           <tr>
-            <td>{{ item.name }}</td>
+            <td class="place-name">
+              {{ item.name }}
+            </td>
             <td>
               <RemovePlace
+                :name="item.name"
                 @remove-place="tryToRemovePlace(item)"
                 :place-loader="placeLoader"
               />
@@ -31,7 +35,7 @@
         <template #bottom />
       </v-data-table>
       <template
-        v-else
+        v-else-if="observationPlaceStore.observationsPlacesList"
       >
         <p class="mt-1">
           Aucun lieu n'a encore été enregistré.
@@ -45,6 +49,7 @@
 </template>
 
 <script setup>
+import CollectionState from '@/components/CollectionState.vue'
 import { useObservationsPlacesStore } from '@/store/places'
 import {storeToRefs} from "pinia";
 import RemovePlace from "@/components/Dialogs/RemovePlace.vue";
@@ -60,7 +65,7 @@ const placeLoader = ref(false)
 
 const headers = [
   { title: 'Nom', align: 'start', key: 'name' },
-  { title: 'Actions', align: 'start', sortable: false }
+  { title: 'Actions', width: 96, align: 'start', sortable: false }
 ]
 
 async function tryToRemovePlace(place) {
@@ -80,6 +85,8 @@ async function tryToRemovePlace(place) {
 </script>
 
 <style>
+.place-table table { table-layout: fixed; }
+.place-name { overflow-wrap: anywhere; }
 .v-list-item {
   min-height: auto;
 }

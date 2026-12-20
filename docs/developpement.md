@@ -45,6 +45,31 @@ Vitest ignore le scénario de reconnexion sans émulateur. Pour inclure ce scén
 
 La compilation produit `dist/`. Lancez `npm run preview` pour examiner cette version dans un navigateur. Pour essayer les fonctions connectées, configurez le projet de test **avant** de compiler.
 
+### Navigation sur téléphone
+
+En mode invité, vérifiez que « (Invité) » figure en plus petit à droite de « Plumes en vue », sur la même ligne, y compris à 320 px de large. Touchez le titre pour ouvrir les informations, puis revenez au comptage. Avec un compte connecté, le titre seul reste centré en hauteur. Vérifiez que le total et les commandes de modification restent visibles sous le bandeau lors du défilement.
+
+Démarrez une promenade fictive. Ouvrez puis fermez « Ajouter une espèce ». Testez Accueil, Comptage et Carnet avec une marge système basse de 0, 24 puis 34 px. Dans Chromium, la commande DevTools `Emulation.setSafeAreaInsetsOverride` accepte par exemple `{"insets":{"bottom":24}}`.
+
+Le fond de l’onglet actif doit atteindre le bas de l’écran et les libellés rester au-dessus des gestes système. Ce contrôle dans la console vérifie que les trois boutons touchent le bord inférieur et que la zone d’ajout reste accolée à la barre.
+
+```js
+const nav = document.querySelector('.v-bottom-navigation')
+const buttons = [...nav.querySelectorAll('.v-btn')]
+console.assert(buttons.length === 3 && buttons.every(b => b.getBoundingClientRect().bottom === innerHeight))
+const centre = element => {
+  const {top, height} = element.getBoundingClientRect()
+  return top + height / 2
+}
+for (const button of buttons) {
+  for (const selector of ['.nav-label', '.v-icon']) {
+    console.assert(Math.abs(centre(button.querySelector(selector)) - centre(button)) < 1, selector)
+  }
+}
+const add = document.querySelector('.add-species')
+if (add) console.assert(add.getBoundingClientRect().bottom === nav.getBoundingClientRect().top)
+```
+
 ## Repères dans le code
 
 | Fonctionnalité | Fichiers et dossiers |

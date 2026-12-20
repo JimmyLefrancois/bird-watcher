@@ -22,7 +22,7 @@ export const useObservationsStore = defineStore('observations', () => {
   const {errorSnackbar} = useSnackbarStore()
   const { currentUser } = storeToRefs(userStore)
   const uid = computed(() => currentUser.value?.uid)
-  const { items: observationsList, failed: loadFailed } = useUserCollection(uid, 'observations')
+  const { items: observationsList, failed: loadFailed, retry } = useUserCollection(uid, 'observations')
   const legacyDraft = useStorage('currentObservation', null)
   const currentObservation = ref(null)
   const editingObservation = ref(null)
@@ -135,7 +135,7 @@ export const useObservationsStore = defineStore('observations', () => {
       ...observation,
       updatedDate: format(new Date(), "yyyy-MM-dd'T'HH:mm")
     })
-    if (editingObservation.value === target.id) editingObservation.value = null
+    // Le changement de route libère le formulaire après confirmation.
   }
 
   function removeObservation(observation) {
@@ -182,6 +182,7 @@ export const useObservationsStore = defineStore('observations', () => {
     currentObservation,
     draftUnavailable,
     loadFailed,
+    retry,
     editingObservation,
     observationToShow,
     endedObservations,

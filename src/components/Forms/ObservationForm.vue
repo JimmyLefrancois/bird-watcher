@@ -1,9 +1,13 @@
 <template>
   <v-form
     @submit.prevent="submitObservation"
-    class="mt-3"
+    class="paper new-trip"
   >
+    <h1 class="page-title">
+      Nouvelle sortie
+    </h1>
     <TypeSortie
+      ref="choice"
       :scope="validationScope"
       @set-type-sortie="observation.type = $event"
     />
@@ -17,10 +21,12 @@
       color="themeDarkGreenColor"
       :block="true"
       type="submit"
+      height="54"
+      append-icon="mdi-arrow-right"
       :loading="observationLoader"
       :disabled="observationLoader"
     >
-      Créer Observation
+      Démarrer la sortie
     </v-btn>
   </v-form>
 </template>
@@ -41,6 +47,7 @@ const {errorSnackbar} = useSnackbarStore()
 const userStore = useUsersStore();
 const {addObservation} = observationStore
 const {currentUser} = storeToRefs(userStore)
+const choice = ref(null)
 const observationLoader = ref(false)
 const validationScope = 'observationScope'
 
@@ -64,6 +71,10 @@ const v$ = useVuelidate(rules, observation, { $scope: validationScope })
 const submitObservation = async () => {
   if (observationLoader.value) return
   v$.value.$touch()
+  if (!observation.value.type) {
+    choice.value?.focus()
+    return
+  }
   if (!v$.value.$invalid) {
     observationLoader.value = true
     try {

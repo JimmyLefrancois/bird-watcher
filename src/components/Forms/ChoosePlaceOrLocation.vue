@@ -1,5 +1,8 @@
 <template>
-  <v-row>
+  <v-row
+    v-if="observation.type === 1"
+    class="align-start"
+  >
     <v-col :cols="creationAvailable ? 10 : 12">
       <v-autocomplete
         v-if="observation.type === 1 && observationsPlacesList"
@@ -12,13 +15,14 @@
         item-title="name"
         no-data-text="Aucun lieu enregistré."
         label="Lieu d'observation"
+        aria-label="Lieu d'observation"
         @blur="v$.existingLocation.$touch()"
         @update:model-value="updateExistingLocation"
       />
     </v-col>
     <v-col
       cols="2"
-      class="pl-0 pt-5"
+      class="pl-0 pt-4"
       v-if="observation.type === 1 && creationAvailable"
     >
       <CreatePlaceForm
@@ -79,9 +83,9 @@ const emits = defineEmits(['updateExistingLocation', 'updateLocation'])
 const rules = computed(() => {
   const tempsRules = {}
   if (props.observation.type === 1) {
-    tempsRules.existingLocation = {required: helpers.withMessage('Ce champs est obligatoire.', required)}
+    tempsRules.existingLocation = {required: helpers.withMessage('Ce champ est obligatoire.', required)}
   } else if (props.observation.type === 2) {
-    tempsRules.location = {required: helpers.withMessage('Ce champs est obligatoire.', required)}
+    tempsRules.location = {required: helpers.withMessage('Ce champ est obligatoire.', required)}
   }
 
   return tempsRules

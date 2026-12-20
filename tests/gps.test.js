@@ -43,7 +43,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 function setup(component, props = {}) {
   const app = createApp({}).provide(ssrContextKey, {})
-  return app.runWithContext(() => component.setup(props, {expose: vi.fn()}))
+  return app.runWithContext(() => component.setup(props, {expose: vi.fn(), emit: vi.fn()}))
 }
 
 async function addBoth(expected) {
@@ -99,4 +99,17 @@ it('ne géolocalise pas une correction a posteriori', () => {
   success({latitude: 1, longitude: 2})
   setup(BirdItemRow, {bird: {id: 7}, type: 'edit'}).addBird()
   expect(store.currentObservationListItem.observedBirds[0]).not.toHaveProperty('latitude')
+})
+
+it('distingue délai, acquisition tardive et retrait sans modifier les relevés', async () => {
+  expect(gps.status).toBe('waiting')
+  failure(3)
+  expect(gps.status).toBe('timeout')
+  await addBoth()
+  success({latitude: 1, longitude: 2})
+  expect(gps.status).toBe('ready')
+  expect(store.currentObservationListItem.observedBirds[0]).not.toHaveProperty('latitude')
+  failure(1)
+  expect(gps.status).toBe('denied')
+  expect(gps.coordinates).toBeNull()
 })

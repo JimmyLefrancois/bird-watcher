@@ -1,34 +1,65 @@
 <template>
-  <ObservationFilters @update-filters="updateFilters($event)" />
-  <template v-if="filteredObservations && filteredObservations.length > 0">
-    <v-card
-      class="mt-3"
-      v-for="(observation, index) in filteredObservations"
-      :key="index"
-    >
-      <ObservationsListItem
-        :observation="observation"
-        :key="observation.id"
+  <div class="paper journal">
+    <div class="journal-heading">
+      <h1>Mon carnet</h1>
+      <ObservationFilters
+        ref="filtersPanel"
+        @update-filters="updateFilters($event)"
       />
-    </v-card>
-  </template>
-  <template v-if="filteredObservations && filteredObservations.length === 0">
-    <p class="text-center mt-3">
-      Aucune observation à afficher.
-    </p>
-    <v-btn
-      :block="true"
-      :to="{name: 'nouvelle-observation'}"
-      prepend-icon="mdi-plus"
-      color="themeLightgreenColor"
-      class="mt-3"
+    </div>
+    <template v-if="filteredObservations && filteredObservations.length > 0">
+      <v-card
+        class="journal-entry"
+        flat
+        v-for="observation in filteredObservations"
+        :key="observation.id"
+      >
+        <ObservationsListItem
+          :observation="observation"
+          :key="observation.id"
+        />
+      </v-card>
+    </template>
+    <div
+      v-if="filteredObservations?.length === 0 && hasFilters"
+      class="mt-4 text-center"
     >
-      Nouvelle observation
-    </v-btn>
-  </template>
+      <p role="status">
+        Aucune sortie ne correspond.
+      </p>
+      <v-btn
+        variant="outlined"
+        class="mt-3"
+        @click="filtersPanel.clear()"
+      >
+        Effacer les filtres
+      </v-btn>
+    </div>
+    <template v-else-if="filteredObservations && filteredObservations.length === 0">
+      <p class="text-center mt-3">
+        Aucune observation à afficher.
+      </p>
+      <v-btn
+        :block="true"
+        :to="{name: 'nouvelle-observation'}"
+        prepend-icon="mdi-plus"
+        color="themeLightgreenColor"
+        class="mt-3"
+      >
+        Nouvelle observation
+      </v-btn>
+    </template>
+    <CollectionState
+      :failed="observationStore.loadFailed"
+      :loading="!endedObservations"
+      label="les observations"
+      @retry="observationStore.retry"
+    />
+  </div>
 </template>
 
 <script setup>
+import CollectionState from '@/components/CollectionState.vue'
 import { useObservationsStore } from "@/store/observations";
 import {storeToRefs} from "pinia";
 import ObservationsListItem from "@/components/ObservationsListItem";
@@ -43,11 +74,14 @@ const locationFilter = ref('')
 const existingLocationFilter = ref('')
 const typeFilter = ref(null)
 
+const filtersPanel = ref(null)
+const hasFilters = computed(() => !!(selectedBirds.value.length || typeFilter.value || locationFilter.value || existingLocationFilter.value))
+
 function updateFilters(filters) {
-  selectedBirds.value = filters.selectedBirds.value
-  locationFilter.value = filters.locationFilter.value
-  existingLocationFilter.value = filters.existingLocationFilter.value
-  typeFilter.value = filters.typeFilter.value
+  selectedBirds.value = filters.selectedBirds
+  locationFilter.value = filters.locationFilter
+  existingLocationFilter.value = filters.existingLocationFilter
+  typeFilter.value = filters.typeFilter
 }
 
 const filteredObservations = computed(() => {
@@ -73,7 +107,7 @@ const filteredObservations = computed(() => {
       return a.startDate < b.startDate ? 1 : -1
     })
   }
-  return []
+  return null
 })
 
 function getObservationsFilteredByBirds(observation)

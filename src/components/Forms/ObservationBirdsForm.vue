@@ -1,101 +1,48 @@
 <template>
-  <div v-if="currentObservationListItem">
-    <h3
-      class="py-3 text-center"
-      style="color: #37474f"
+  <div
+    v-if="currentObservationListItem"
+    class="paper counting"
+  >
+    <div class="trip">
+      <h1 class="text-h6">
+        <LocationName :observation="currentObservationListItem" />
+      </h1>
+      <GeoLocation />
+    </div>
+    <div class="status">
+      <span>{{ startLabel }}</span>
+      <ObservationSync />
+    </div>
+    <div
+      class="summary"
+      role="status"
     >
-      <LocationName :observation="currentObservationListItem" />
-    </h3>
-    <v-row class="mb-1">
-      <v-col
-        cols="10"
-        class="pr-0"
-      >
-        <EndObservation
-          :observation-loader="observationLoader"
-          @end-observation="finaliseObservation"
-        />
-      </v-col>
-      <v-col
-        cols="2"
-      >
-        <CancelObservation
-          :observation-loader="observationLoader"
-          @cancel-observation="cancelObservation"
-        />
-      </v-col>
-    </v-row>
-    <GeoLocation />
-    <v-dialog
-      v-model="displayBirdRemoveDialog"
-      width="auto"
-    >
-      <v-card title="Retirer une espèce">
-        <v-card-text>
-          Souhaitez-vous retirer cette espèce de vos observation ?
-        </v-card-text>
-
-        <v-card-actions>
-          <v-spacer />
-          <v-btn
-            color="red"
-            prepend-icon="mdi-cancel"
-            @click="displayBirdRemoveDialog = false"
-          >
-            Annuler
-          </v-btn>
-          <v-btn
-            color="green"
-            prepend-icon="mdi-check"
-            @click="removeBirdFormList"
-          >
-            Supprimer
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-    <v-divider />
-    <v-autocomplete
-      variant="solo-filled"
-      :items="birdsList"
-      item-value="value"
-      item-title="text"
-      :custom-filter="normalizedFilter"
-      class="mt-3"
-      hide-details
-      label="Chercher et ajouter un oiseau"
-      v-model="selectedBird"
-    />
+      <strong>{{ summary }}</strong>
+    </div>
     <v-data-table
       v-model:expanded="expanded"
       :headers="headers"
       :custom-key-sort="sortBirds"
       :items="birdsFromCurrentObservation"
       :items-per-page="-1"
-      class="mt-3 mb-3"
+      class="bird-counts mb-3"
       no-data-text="Aucun oiseau observé."
-      show-expand
     >
       <template #item="{ item, toggleExpand, isExpanded, internalItem }">
         <tr>
           <BirdItemRow
             :bird="item"
             :key="item.id"
+            :expanded="isExpanded(internalItem)"
+            @toggle="toggleExpand(internalItem)"
+            @minus="requestRemoval(item.id)"
           />
-          <td>
-            <v-btn
-              variant="plain"
-              :ripple="false"
-              :append-icon="isExpanded(internalItem) ? 'mdi-chevron-down' : 'mdi-chevron-up'"
-              @click="toggleExpand(internalItem)"
-            />
-          </td>
         </tr>
       </template>
       <template #expanded-row="{ columns, item }">
         <tr
           v-for="(bird, index) in getBirdInformationById(item.id)"
-          :key="index"
+          :key="bird.customId ?? index"
           style="background-color: rgb(236, 236, 236)"
         >
           <BirdInformations
@@ -109,13 +56,57 @@
     </v-data-table>
 
     <AddCommentaireToObservation />
+    <div class="finish">
+      <EndObservation
+        :observation="currentObservationListItem"
+        :summary="summary"
+        :local="!online || sync.copies.has(currentObservationListItem.id)"
+        :observation-loader="observationLoader"
+        @end-observation="finaliseObservation"
+      />
+      <CancelObservation
+        :observation-loader="observationLoader"
+        @cancel-observation="cancelObservation"
+      />
+    </div>
+    <div class="add-species">
+      <BirdSearch @select="selectedBird = $event" />
+    </div>
+    <v-dialog
+      :model-value="!!pendingRemoval"
+      max-width="420"
+      @update:model-value="pendingRemoval = null"
+    >
+      <v-card
+        v-if="pendingRemoval"
+        class="pa-4"
+      >
+        <h3>Retirer le dernier individu de cette espèce ?</h3>
+        <p>{{ findBirdInBirdsList(pendingRemoval.id).text }} · {{ sightingTime(pendingRemoval.date) }}</p>
+        <p v-if="pendingRemoval.gender">
+          {{ pendingRemoval.gender === 'male' ? 'Mâle' : 'Femelle' }}
+        </p>
+        <p>{{ pendingRemoval.commentaire }}</p>
+        <v-card-actions>
+          <v-btn @click="pendingRemoval = null">
+            Annuler
+          </v-btn>
+          <v-btn
+            color="error"
+            @click="confirmRemoval"
+          >
+            Retirer
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script setup>
-import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
-import {birdsList} from '@/conf/birds.js'
-import {createObservedBird, sortBirds} from "@/helpers/birdHelpers";
+import {birdHeaders} from '@/helpers/birdTable'
+import BirdSearch from '@/components/BirdSearch.vue'
+import {createObservedBird, sightingTime, findBirdInBirdsList, sortBirds} from "@/helpers/birdHelpers";
 import BirdItemRow from "@/components/BirdItemRow";
 import EndObservation from "@/components/Dialogs/EndObservation.vue";
 import {useObservationsStore} from "@/store/observations";
@@ -125,11 +116,27 @@ import router from "@/router";
 import {useSnackbarStore} from "@/store/snackbar";
 import AddCommentaireToObservation from "@/components/Dialogs/AddCommentaireToObservation.vue";
 import LocationName from "@/components/LocationName.vue";
-import {ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import BirdInformations from "@/components/BirdInformations.vue";
 import {useGeolocationStore} from "@/store/geolocation";
 import GeoLocation from "@/components/GeoLocation.vue";
 
+import ObservationSync from '@/components/ObservationSync.vue'
+import {useObservationSync} from '@/store/observationSync'
+import {useOnline} from '@vueuse/core'
+
+const headers = [birdHeaders[0], {...birdHeaders[1], width: 146}]
+const pendingRemoval = ref(null)
+function requestRemoval(id) {
+  pendingRemoval.value = currentObservationListItem.value.observedBirds.filter(bird => bird.id === id).at(-1)
+}
+function confirmRemoval() {
+  const target = pendingRemoval.value
+  pendingRemoval.value = null
+  removeIndividual(target)
+}
+const online = useOnline()
+const sync = useObservationSync()
 const observationStore = useObservationsStore()
 const geolocationStore = useGeolocationStore()
 const {
@@ -142,8 +149,24 @@ const {
 const {currentObservationListItem, birdsFromCurrentObservation} = storeToRefs(observationStore)
 const {isUsingGeolocation, coordinates} = storeToRefs(geolocationStore)
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
-const birdToRemoveIndex = ref(null)
-const displayBirdRemoveDialog = ref(false)
+const startLabel = computed(() => {
+  const start = new Date(currentObservationListItem.value.startDate)
+  return Number.isNaN(start.getTime()) ? 'Sortie en cours' : 'Début à ' + start.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})
+})
+const summary = computed(() => {
+  const species = birdsFromCurrentObservation.value.length
+  const total = currentObservationListItem.value.observedBirds.length
+  return species + (species > 1 ? ' espèces' : ' espèce') + ' · ' + total + (total > 1 ? ' oiseaux' : ' oiseau')
+})
+function removeIndividual(target) {
+  const observation = currentObservationListItem.value
+  if (!observation || !target || observationLoader.value) return
+  const index = observation.observedBirds.indexOf(target)
+  if (index < 0) return
+  observation.observedBirds.splice(index, 1)
+  updateBirdsListFromCurrentObservation(observation)
+}
+
 const observationLoader = ref(false)
 const expanded = ref([])
 const selectedBird = ref(null)
@@ -151,6 +174,7 @@ const selectedBird = ref(null)
 async function finaliseObservation() {
   if (observationLoader.value) return
   observationLoader.value = true
+  const id = currentObservationListItem.value.id
   try {
     await endObservation()
   } catch {
@@ -161,7 +185,7 @@ async function finaliseObservation() {
   }
   updateSnackbar({
     type: 'success',
-    text: 'Votre observation a bien été enregistrée.'
+    text: sync.copies.has(id) ? 'Sortie enregistrée sur cet appareil. Envoi à confirmer.' : 'Sortie enregistrée sur le serveur.'
   })
   await router.push({name: 'mes-observations'})
 }
@@ -182,17 +206,10 @@ async function cancelObservation() {
   await router.push({name: 'accueil'})
 }
 
-function removeBirdFormList() {
-  currentObservationListItem.value.observedBirds.splice(birdToRemoveIndex.value, 1)
-  birdToRemoveIndex.value = null
-  displayBirdRemoveDialog.value = false
-}
-
 watch(
   () => selectedBird.value,
   (id) => {
     if (id !== null) {
-      document.activeElement?.blur?.()
       const birdToAdd = createObservedBird(id, isUsingGeolocation.value ? coordinates.value : null)
       currentObservationListItem.value.observedBirds.push(birdToAdd)
       updateBirdsListFromCurrentObservation(currentObservationListItem.value)
@@ -203,20 +220,24 @@ watch(
 
 </script>
 
-<style>
-.list-enter-active,
-.list-leave-active {
-  transition: all 0.8s;
+<style scoped>
+.counting { padding: 0 12px 12px; }
+.trip { display: flex; align-items: center; gap: 6px; }
+.trip { justify-content: space-between; padding-top: 8px; }
+.trip h1 { overflow-wrap: anywhere; font: bold 22px/1.2 Georgia, serif !important; }
+.status { padding-bottom: 12px; font-size: 14px; }
+.summary { padding: 12px; background: #edf1e2; margin: 0 -12px; position: sticky; top: var(--v-layout-top); z-index: 3; }
+.counting :deep(.v-btn--block) { min-height: 44px; }
+.finish { display: grid; grid-template-columns: minmax(0, 1fr) 48px; margin-top: 8px; }
+.add-species {
+  position: fixed;
+  inset: auto 0 var(--nav-height);
+  max-width: 640px;
+  margin: auto;
+  padding: 8px 12px;
+  background: white;
+  border-top: 1px solid #dce1d7;
+  z-index: 4;
 }
-.list-enter,
-.list-leave-to {
-  opacity: 0;
-  transform: translateY(100%);
-}
-.list-move {
-  transition: transform 0.5s;
-}
-.item-row {
-  display: table-row;
-}
+.counting { margin-bottom: 72px; }
 </style>
