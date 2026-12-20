@@ -100,3 +100,16 @@ it('ne géolocalise pas une correction a posteriori', () => {
   setup(BirdItemRow, {bird: {id: 7}, type: 'edit'}).addBird()
   expect(store.currentObservationListItem.observedBirds[0]).not.toHaveProperty('latitude')
 })
+
+it('distingue délai, acquisition tardive et retrait sans modifier les relevés', async () => {
+  expect(gps.status).toBe('waiting')
+  failure(3)
+  expect(gps.status).toBe('timeout')
+  await addBoth()
+  success({latitude: 1, longitude: 2})
+  expect(gps.status).toBe('ready')
+  expect(store.currentObservationListItem.observedBirds[0]).not.toHaveProperty('latitude')
+  failure(1)
+  expect(gps.status).toBe('denied')
+  expect(gps.coordinates).toBeNull()
+})
