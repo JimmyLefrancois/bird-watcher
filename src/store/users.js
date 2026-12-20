@@ -18,13 +18,11 @@ export const useUsersStore = defineStore('users', () => {
 
   function setCurrentUser(user) {
     currentUser.value = user
-    userKey.value = user.uid + user.isAnonymous
+    userKey.value = user ? user.uid + user.isAnonymous : null
   }
 
   function fetchUser() {
-    auth.onAuthStateChanged(user => {
-      if (user) setCurrentUser(user)
-    })
+    return auth.onAuthStateChanged(setCurrentUser)
   }
 
   async function logout() {

@@ -9,7 +9,7 @@ import { useSnackbarStore } from '@/store/snackbar'
 import RegisterView from '@/views/Auth/RegisterView.vue'
 import router from '@/router'
 
-vi.mock('@/router', () => ({ default: { push: vi.fn() } }))
+vi.mock('@/router', () => ({ default: { currentRoute: { value: { name: 'creer-mon-compte' } }, push: vi.fn() } }))
 vi.mock('@/conf/firebase', () => ({ db: {}, auth: { currentUser: null } }))
 vi.mock('firebase/firestore', () => ({
   collection: (db, name) => name,
