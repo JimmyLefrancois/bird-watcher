@@ -2,7 +2,7 @@
   <v-form
     @submit.prevent="updateObservation"
     v-if="currentObservationToHandle"
-    class="mt-4"
+    class="paper edit-trip"
     :inert="pending"
   >
     <div class="save-bar">

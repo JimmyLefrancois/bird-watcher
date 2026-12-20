@@ -4,7 +4,7 @@
       <v-btn
         v-if="mode === 'condensed'"
         v-bind="props"
-        size="small"
+        size="44"
         color="themeLightgreenColor"
         icon="mdi-plus"
         aria-label="Ajouter un lieu"

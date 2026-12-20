@@ -5,7 +5,7 @@
   <v-btn-toggle
     elevation="1"
     style="width: 100%"
-    color="themeLightgreenColor"
+    color="themeDarkGreenColor"
     :divided="true"
     v-model="type"
   >

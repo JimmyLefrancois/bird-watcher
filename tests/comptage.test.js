@@ -64,3 +64,26 @@ it('ne retire rien si le dernier ajout a déjà été supprimé', async () => {
   form.undoLast()
   expect(store.currentObservationListItem.observedBirds).toEqual([first])
 })
+
+it('retire uniquement le dernier individu de l’espèce demandée sans perdre les notes', async () => {
+  row.addBird()
+  form.selectedBird.value = 0
+  await nextTick()
+  const birds = store.currentObservationListItem.observedBirds
+  const other = birds[2]
+  form.requestRemoval(7)
+  expect(form.pendingRemoval.value).toBe(birds[1])
+  expect(birds).toHaveLength(3)
+  form.confirmRemoval()
+  expect(birds).toEqual([first, other])
+  expect(form.lastBird.value).toBe(other)
+  expect(useObservationSync().copies.get('A').data.observedBirds).toEqual([first, other])
+})
+
+it('ne remplace pas un individu disparu pendant la confirmation par un autre', () => {
+  row.addBird()
+  form.requestRemoval(7)
+  store.currentObservationListItem.observedBirds.pop()
+  form.confirmRemoval()
+  expect(store.currentObservationListItem.observedBirds).toEqual([first])
+})

@@ -5,48 +5,26 @@
   >
     Choisissez un type de sortie
   </p>
-  <p
-    id="sortie-help"
-    class="text-body-2 mb-2"
-  >
-    Affût pour un lieu enregistré, promenade pour saisir un lieu librement.
-  </p>
-  <v-btn-toggle
+  <div
+    class="trip-options"
     role="group"
     aria-labelledby="sortie-label"
-    aria-describedby="sortie-help sortie-error"
+    aria-describedby="sortie-error"
     :aria-invalid="v$.type.$error"
-    elevation="1"
-    style="width: 100%"
-    class="mb-3"
-    color="themeLightgreenColor"
-    :divided="true"
-    mandatory
-    @update:model-value="setType"
-    v-model="type"
   >
     <v-btn
-      ref="first"
-      :aria-pressed="type === 1"
-      :value="1"
-      width="50%"
+      v-for="option in options"
+      :key="option.value"
+      :ref="el => { if (option.value === 1) first = el }"
+      :aria-pressed="type === option.value"
+      variant="outlined"
+      @click="setType(option.value)"
     >
-      <v-icon>
-        mdi-home
-      </v-icon>
-      <span>Affût</span>
+      <v-icon :icon="option.icon" />
+      <span><span>{{ option.label }}</span><small>{{ option.help }}</small></span>
+      <v-icon :icon="type === option.value ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank'" />
     </v-btn>
-    <v-btn
-      :aria-pressed="type === 2"
-      :value="2"
-      width="50%"
-    >
-      <v-icon>
-        mdi-walk
-      </v-icon>
-      <span>Promenade</span>
-    </v-btn>
-  </v-btn-toggle>
+  </div>
   <p
     id="sortie-error"
     role="alert"
@@ -73,6 +51,10 @@ const props = defineProps({
   }
 })
 
+const options = [
+  {value: 1, label: 'Affût', help: 'Lieu enregistré', icon: 'mdi-home-outline'},
+  {value: 2, label: 'Promenade', help: 'Lieu à saisir', icon: 'mdi-walk'}
+]
 const first = ref(null)
 defineExpose({focus: () => first.value?.$el.focus()})
 const type = ref(null)
@@ -88,6 +70,7 @@ const rules = {
 const v$ = useVuelidate(rules, {type}, { $scope: props.scope })
 
 function setType(value) {
+  type.value = value
   emits('setTypeSortie', value)
 }
 </script>

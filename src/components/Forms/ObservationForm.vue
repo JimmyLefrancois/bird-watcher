@@ -1,8 +1,11 @@
 <template>
   <v-form
     @submit.prevent="submitObservation"
-    class="mt-3"
+    class="paper new-trip"
   >
+    <h1 class="marsh">
+      Nouvelle<br>sortie
+    </h1>
     <TypeSortie
       ref="choice"
       :scope="validationScope"
@@ -18,6 +21,8 @@
       color="themeDarkGreenColor"
       :block="true"
       type="submit"
+      height="54"
+      append-icon="mdi-arrow-right"
       :loading="observationLoader"
       :disabled="observationLoader"
     >

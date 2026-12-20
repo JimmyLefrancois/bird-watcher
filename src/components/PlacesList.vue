@@ -2,12 +2,6 @@
   <v-card
     class="mx-auto"
   >
-    <v-card-title
-      style="color: #6C733D"
-      class="pb-0"
-    >
-      Vos lieux d'observations
-    </v-card-title>
     <v-card-text class="pb-0">
       <CollectionState
         :failed="observationPlaceStore.loadFailed"

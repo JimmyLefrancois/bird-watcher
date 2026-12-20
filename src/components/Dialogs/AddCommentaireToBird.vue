@@ -38,7 +38,7 @@
             </v-btn>
             <v-btn
               variant="outlined"
-              color="themeLightgreenColor"
+              color="themeDarkGreenColor"
               prepend-icon="mdi-check"
               @click="addCommentaire(isActive)"
             >
