@@ -1,48 +1,23 @@
 <template>
   <div
     v-if="currentObservationListItem"
-    class="counting"
+    class="paper counting"
   >
     <div class="trip">
-      <h2 class="text-h6">
+      <h1 class="text-h6">
         <LocationName :observation="currentObservationListItem" />
-      </h2>
+      </h1>
       <GeoLocation />
     </div>
     <div class="status">
-      <ObservationSync>
-        <span>{{ lastBird ? summary : startLabel }}</span>
-      </ObservationSync>
+      <span>{{ startLabel }}</span>
+      <ObservationSync />
     </div>
-    <v-autocomplete
-      variant="solo-filled"
-      :items="birdsList"
-      item-value="value"
-      item-title="text"
-      :custom-filter="normalizedFilter"
-      class="search"
-      hide-details
-      label="Chercher et ajouter un oiseau"
-      v-model="selectedBird"
-    />
     <div
       class="summary"
       role="status"
     >
-      <button
-        v-if="lastBird"
-        class="undo"
-        type="button"
-        @click="undoLast"
-      >
-        <v-icon
-          icon="mdi-undo"
-          size="20"
-        />
-        Annuler
-        <span>{{ findBirdInBirdsList(lastBird.id).text }}</span>
-      </button>
-      <strong v-else>{{ summary }}</strong>
+      <strong>{{ summary }}</strong>
     </div>
     <v-data-table
       v-model:expanded="expanded"
@@ -52,25 +27,17 @@
       :items-per-page="-1"
       class="bird-counts mb-3"
       no-data-text="Aucun oiseau observé."
-      show-expand
     >
       <template #item="{ item, toggleExpand, isExpanded, internalItem }">
         <tr>
           <BirdItemRow
             :bird="item"
             :key="item.id"
+            :expanded="isExpanded(internalItem)"
+            @toggle="toggleExpand(internalItem)"
+            @minus="requestRemoval(item.id)"
             @added="remember"
           />
-          <td>
-            <v-btn
-              variant="text"
-              size="44"
-              :aria-expanded="isExpanded(internalItem)"
-              :aria-label="'Détails · ' + findBirdInBirdsList(item.id).text"
-              :icon="isExpanded(internalItem) ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-              @click="toggleExpand(internalItem)"
-            />
-          </td>
         </tr>
       </template>
       <template #expanded-row="{ columns, item }">
@@ -89,6 +56,19 @@
       <template #bottom />
     </v-data-table>
 
+    <button
+      v-if="lastBird"
+      class="undo"
+      type="button"
+      @click="undoLast"
+    >
+      <v-icon
+        icon="mdi-undo"
+        size="20"
+      />
+      Annuler
+      <span>{{ findBirdInBirdsList(lastBird.id).text }}</span>
+    </button>
     <AddCommentaireToObservation />
     <div class="finish">
       <EndObservation
@@ -103,13 +83,82 @@
         @cancel-observation="cancelObservation"
       />
     </div>
+    <v-dialog
+      v-model="searchOpen"
+      max-width="560"
+    >
+      <template #activator="{ props }">
+        <div class="add-species">
+          <v-btn
+            v-bind="props"
+            color="themeDarkGreenColor"
+            prepend-icon="mdi-magnify"
+            block
+            height="54"
+          >
+            Ajouter une espèce
+          </v-btn>
+        </div>
+      </template>
+      <v-card class="pa-3">
+        <div class="d-flex align-center justify-space-between">
+          <strong>Ajouter une espèce</strong>
+          <v-btn
+            icon="mdi-close"
+            variant="text"
+            aria-label="Fermer"
+            @click="searchOpen = false"
+          />
+        </div>
+        <v-autocomplete
+          autofocus
+          variant="outlined"
+          :items="birdsList"
+          item-value="value"
+          item-title="text"
+          :custom-filter="normalizedFilter"
+          class="search"
+          hide-details
+          label="Chercher et ajouter un oiseau"
+          v-model="selectedBird"
+        />
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      :model-value="!!pendingRemoval"
+      max-width="420"
+      @update:model-value="pendingRemoval = null"
+    >
+      <v-card
+        v-if="pendingRemoval"
+        class="pa-4"
+      >
+        <h3>Retirer le dernier individu de cette espèce ?</h3>
+        <p>{{ findBirdInBirdsList(pendingRemoval.id).text }} · {{ sightingTime(pendingRemoval.date) }}</p>
+        <p v-if="pendingRemoval.gender">
+          {{ pendingRemoval.gender === 'male' ? 'Mâle' : 'Femelle' }}
+        </p>
+        <p>{{ pendingRemoval.commentaire }}</p>
+        <v-card-actions>
+          <v-btn @click="pendingRemoval = null">
+            Annuler
+          </v-btn>
+          <v-btn
+            color="error"
+            @click="confirmRemoval"
+          >
+            Retirer
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script setup>
-import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
+import {birdHeaders, normalizedFilter} from '@/helpers/birdTable'
 import {birdsList} from '@/conf/birds.js'
-import {createObservedBird, findBirdInBirdsList, sortBirds} from "@/helpers/birdHelpers";
+import {createObservedBird, sightingTime, findBirdInBirdsList, sortBirds} from "@/helpers/birdHelpers";
 import BirdItemRow from "@/components/BirdItemRow";
 import EndObservation from "@/components/Dialogs/EndObservation.vue";
 import {useObservationsStore} from "@/store/observations";
@@ -128,6 +177,17 @@ import ObservationSync from '@/components/ObservationSync.vue'
 import {useObservationSync} from '@/store/observationSync'
 import {useOnline} from '@vueuse/core'
 
+const headers = [birdHeaders[0], {...birdHeaders[1], width: 146}]
+const searchOpen = ref(false)
+const pendingRemoval = ref(null)
+function requestRemoval(id) {
+  pendingRemoval.value = currentObservationListItem.value.observedBirds.filter(bird => bird.id === id).at(-1)
+}
+function confirmRemoval() {
+  const target = pendingRemoval.value
+  pendingRemoval.value = null
+  removeIndividual(target)
+}
 const online = useOnline()
 const sync = useObservationSync()
 const observationStore = useObservationsStore()
@@ -157,12 +217,15 @@ function remember(bird) {
   lastId.value = bird.customId
 }
 function undoLast() {
+  removeIndividual(lastBird.value)
+}
+function removeIndividual(target) {
   const observation = currentObservationListItem.value
-  if (!lastBird.value || observationLoader.value) return
-  const index = observation.observedBirds.indexOf(lastBird.value)
+  if (!observation || !target || observationLoader.value) return
+  const index = observation.observedBirds.indexOf(target)
   if (index < 0) return
   observation.observedBirds.splice(index, 1)
-  lastId.value = null
+  if (target.customId === lastId.value) lastId.value = null
   updateBirdsListFromCurrentObservation(observation)
 }
 
@@ -213,6 +276,7 @@ watch(
       currentObservationListItem.value.observedBirds.push(birdToAdd)
       remember(birdToAdd)
       updateBirdsListFromCurrentObservation(currentObservationListItem.value)
+      searchOpen.value = false
       selectedBird.value = null
     }
   }
@@ -221,23 +285,25 @@ watch(
 </script>
 
 <style scoped>
-.counting { color: #303724; }
-.trip, .summary, .undo, .finish {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.trip { justify-content: space-between; }
-.trip h2 { overflow-wrap: anywhere; }
-.status { min-height: 60px; display: grid; align-items: center; font-size: 14px; }
-.status :deep(.sync) { margin: 0; }
-.status :deep(summary) { min-height: 46px; }
-.search :deep(.v-label) { opacity: 1; color: #474c42; }
-.counting :deep(.v-btn) { letter-spacing: normal; }
-.counting :deep(.v-btn--block) { min-height: 44px; text-transform: none; }
-.search { margin-top: 6px; }
-.summary { min-height: 48px; font-size: 15px; }
-.undo { min-height: 44px; color: #42501d; font-weight: 600; min-width: 0; }
+.counting { padding: 0 12px 12px; }
+.trip, .undo { display: flex; align-items: center; gap: 6px; }
+.trip { justify-content: space-between; padding-top: 8px; }
+.trip h1 { overflow-wrap: anywhere; font: bold 22px/1.2 Georgia, serif !important; }
+.status { padding-bottom: 12px; font-size: 14px; }
+.summary { padding: 12px; background: #edf1e2; margin: 0 -12px; position: sticky; top: 64px; z-index: 3; }
+.counting :deep(.v-btn--block) { min-height: 44px; }
+.undo { min-height: 44px; color: #42501d; font-weight: 600; width: 100%; }
 .undo span { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.finish { display: grid; grid-template-columns: minmax(0, 1fr) 48px; margin: 14px 0 24px; }
+.finish { display: grid; grid-template-columns: minmax(0, 1fr) 48px; margin-top: 8px; }
+.add-species {
+  position: fixed;
+  inset: auto 0 calc(64px + env(safe-area-inset-bottom));
+  max-width: 640px;
+  margin: auto;
+  padding: 10px 14px;
+  background: white;
+  border-top: 1px solid #dce1d7;
+  z-index: 4;
+}
+.counting { margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
 </style>

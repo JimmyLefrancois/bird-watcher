@@ -1,5 +1,8 @@
 <template>
-  <v-row>
+  <v-row
+    v-if="observation.type === 1"
+    class="align-start"
+  >
     <v-col :cols="creationAvailable ? 10 : 12">
       <v-autocomplete
         v-if="observation.type === 1 && observationsPlacesList"
@@ -19,7 +22,7 @@
     </v-col>
     <v-col
       cols="2"
-      class="pl-0 pt-5"
+      class="pl-0 pt-4"
       v-if="observation.type === 1 && creationAvailable"
     >
       <CreatePlaceForm

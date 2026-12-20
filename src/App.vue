@@ -1,118 +1,148 @@
 <template>
-  <!--  <v-app :style="{background: $vuetify.theme.themes['light'].colors.themeWhiteColor}">-->
-  <v-app style="background-image: url('/background.jpg');">
-    <v-container :fluid="true">
-      <v-app-bar
-        color="themeDarkGreenColor"
+  <v-app class="field-book">
+    <v-app-bar
+      color="#354a2c"
+    >
+      <v-app-bar-nav-icon
+        aria-label="Menu"
+        :aria-expanded="drawer"
+        variant="text"
+        @click.stop="drawer = !drawer"
+      />
+      <v-app-bar-title class="brand">
+        Plumes en vue
+      </v-app-bar-title>
+      <AnonymousInformations
+        v-if="currentUser && currentUser.isAnonymous"
+        :key="userKey"
+      />
+    </v-app-bar>
+
+    <v-navigation-drawer
+      v-model="drawer"
+      location="left"
+    >
+      <v-list
+        aria-label="Navigation principale"
+        :nav="true"
+        density="compact"
       >
-        <v-app-bar-nav-icon
-          aria-label="Menu"
-          :aria-expanded="drawer"
-          variant="text"
-          @click.stop="drawer = !drawer"
+        <v-list-subheader>Plumes en vue</v-list-subheader>
+        <v-list-item
+          @click="drawer = false"
+          title="Accueil"
+          :to="{'name': 'accueil'}"
+          prepend-icon="mdi-home"
         />
-        <v-app-bar-title>{{ router.currentRoute.value.meta.title }}</v-app-bar-title>
-      </v-app-bar>
-
-      <v-navigation-drawer
-        v-model="drawer"
-        location="left"
-      >
-        <v-list
-          aria-label="Navigation principale"
-          :nav="true"
-          density="compact"
+        <v-list-item
+          @click="drawer = false"
+          title="Nouvelle observation"
+          :to="{'name': 'nouvelle-observation'}"
+          prepend-icon="mdi-plus"
+        />
+        <v-list-item
+          @click="drawer = false"
+          title="Mes observations"
+          :to="{'name': 'mes-observations'}"
+          prepend-icon="mdi-format-list-bulleted"
+        />
+        <v-list-item
+          @click="drawer = false"
+          title="Mes lieux d'observations"
+          :to="{'name': 'mes-lieux-d-observation'}"
+          prepend-icon="mdi-map-marker-multiple"
+        />
+        <v-list-subheader>Mon compte</v-list-subheader>
+        <template v-if="!currentUser || currentUser.isAnonymous">
+          <v-list-item
+            @click="drawer = false"
+            title="Me connecter"
+            :to="{'name': 'connexion'}"
+            prepend-icon="mdi-account"
+          />
+          <v-list-item
+            @click="drawer = false"
+            title="Créer mon compte"
+            :to="{'name': 'creer-mon-compte'}"
+            prepend-icon="mdi-account-plus"
+          />
+        </template>
+        <template v-if="currentUser">
+          <v-list-item
+            title="Me déconnecter"
+            @click="logoutUser"
+            prepend-icon="mdi-logout"
+          />
+          <v-list-item>
+            <v-switch
+              color="primary"
+              :model-value="isUsingGeolocation"
+              label="Géolocalisation"
+              hide-details
+              @update:model-value="changePermission"
+            />
+          </v-list-item>
+        </template>
+      </v-list>
+    </v-navigation-drawer>
+    <GuestExitDialog />
+    <v-main>
+      <v-container fluid>
+        <v-row
+          justify="center"
+          align="center"
+          class="field-layout"
         >
-          <v-list-subheader>Plumes en vue</v-list-subheader>
-          <v-list-item
-            @click="drawer = false"
-            title="Accueil"
-            :to="{'name': 'accueil'}"
-            prepend-icon="mdi-home"
-          />
-          <v-list-item
-            @click="drawer = false"
-            title="Nouvelle observation"
-            :to="{'name': 'nouvelle-observation'}"
-            prepend-icon="mdi-plus"
-          />
-          <v-list-item
-            @click="drawer = false"
-            title="Mes observations"
-            :to="{'name': 'mes-observations'}"
-            prepend-icon="mdi-format-list-bulleted"
-          />
-          <v-list-item
-            @click="drawer = false"
-            title="Mes lieux d'observations"
-            :to="{'name': 'mes-lieux-d-observation'}"
-            prepend-icon="mdi-map-marker-multiple"
-          />
-          <v-list-subheader>Mon compte</v-list-subheader>
-          <template v-if="!currentUser || currentUser.isAnonymous">
-            <v-list-item
-              @click="drawer = false"
-              title="Me connecter"
-              :to="{'name': 'connexion'}"
-              prepend-icon="mdi-account"
-            />
-            <v-list-item
-              @click="drawer = false"
-              title="Créer mon compte"
-              :to="{'name': 'creer-mon-compte'}"
-              prepend-icon="mdi-account-plus"
-            />
-          </template>
-          <template v-if="currentUser">
-            <v-list-item
-              title="Me déconnecter"
-              @click="logoutUser"
-              prepend-icon="mdi-logout"
-            />
-            <v-list-item>
-              <v-switch
-                color="primary"
-                :model-value="isUsingGeolocation"
-                label="Géolocalisation"
-                hide-details
-                @update:model-value="changePermission"
-              />
-            </v-list-item>
-          </template>
-        </v-list>
-      </v-navigation-drawer>
-      <GuestExitDialog />
-      <v-spacer />
+          <v-col
+            sm="12"
+            md="6"
+          >
+            <ReloadPWa />
+            <ObservationSync v-if="currentUser && !countingRoute" />
 
-      <v-row
-        justify="center"
-        align="center"
-        class="mt-10"
-      >
-        <v-col
-          sm="12"
-          md="6"
-        >
-          <ReloadPWa />
-          <ObservationSync v-if="currentUser && !countingRoute" />
-          <AnonymousInformations
-            v-if="currentUser && currentUser.isAnonymous"
-            :key="userKey"
-          />
-          <BaseSnackbar />
-          <router-view
-            v-if="currentUser || !router.currentRoute.value.meta.requiresAuth"
-            :key="currentUser?.uid"
-          />
-        </v-col>
-      </v-row>
-    </v-container>
+            <BaseSnackbar />
+            <h1
+              v-if="!countingRoute && routeName !== 'mes-observations' && routeName !== 'accueil'"
+              class="page-title"
+            >
+              {{ router.currentRoute.value.meta.title }}
+            </h1>
+            <router-view
+              v-if="currentUser || !router.currentRoute.value.meta.requiresAuth"
+              :key="currentUser?.uid"
+            />
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-main>
+    <v-bottom-navigation
+      v-if="currentUser && router.currentRoute.value.meta.requiresAuth"
+      aria-label="Raccourcis"
+      color="themeDarkGreenColor"
+      grow
+      height="64"
+      elevation="0"
+    >
+      <v-btn :to="{ name: 'accueil' }">
+        <v-icon icon="mdi-home-outline" />
+        Accueil
+      </v-btn>
+      <v-btn :to="{ name: 'nouvelle-observation' }">
+        <v-icon icon="mdi-counter" />
+        {{ activeTrip ? 'Comptage' : 'Sortie' }}
+      </v-btn>
+      <v-btn :to="{ name: 'mes-observations' }">
+        <v-icon icon="mdi-book-open-page-variant-outline" />
+        Carnet
+      </v-btn>
+    </v-bottom-navigation>
   </v-app>
 </template>
 
 <script setup>
 import {computed, onScopeDispose, ref, watch} from "vue";
 import router from "@/router"
+import {useObservationsStore} from '@/store/observations'
 import {useUsersStore} from "@/store/users";
 import {useGeolocationStore} from "@/store/geolocation";
 import {storeToRefs} from "pinia";
@@ -129,6 +159,8 @@ const { watchPosition, stopWatching } = geolocationStore
 
 const userStore = useUsersStore()
 const {currentUser, userKey} = storeToRefs(userStore)
+const routeName = computed(() => router.currentRoute.value.name)
+const { currentObservation: activeTrip } = storeToRefs(useObservationsStore())
 const drawer = ref(false)
 const countingRoute = computed(() => router.currentRoute.value.name === 'nouvelle-observation')
 

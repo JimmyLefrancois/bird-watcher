@@ -6,11 +6,10 @@
   >
     <template #activator="{ props }">
       <v-btn
-        :block="true"
         v-bind="props"
-        color="themeLightgreenColor"
-        prepend-icon="mdi-filter"
-        class="mt-3"
+        color="themeDarkGreenColor"
+        variant="text"
+        prepend-icon="mdi-filter-outline"
       >
         Filtres ({{ activeFilters }})
       </v-btn>

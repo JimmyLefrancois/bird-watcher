@@ -17,12 +17,12 @@ export default createVuetify({
     themes: {
       light: {
         colors: {
-          primary: '#1867C0',
+          primary: '#495E2B',
           secondary: '#5CBBF6',
-          themeBlackColor: '#202426',
-          themeDarkGreenColor: '#6C733D',
-          themeLightgreenColor: '#9DA65D',
-          'on-themeLightgreenColor': '#202426',
+          themeBlackColor: '#202E24',
+          themeDarkGreenColor: '#495E2B',
+          themeLightgreenColor: '#E9EFDD',
+          'on-themeLightgreenColor': '#202E24',
           'on-themeDarkGreenColor': '#FFFFFF',
           themeGreyColor: '#8C8C88',
           themeWhiteColor: '#F2F2F2',

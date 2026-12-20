@@ -19,7 +19,7 @@
         v-bind="activator"
         aria-label="Supprimer la sortie"
         :disabled="observationLoader"
-        :color="mode === 'active' ? 'error' : 'white'"
+        color="error"
         size="44"
         variant="text"
         icon="mdi-delete-outline"

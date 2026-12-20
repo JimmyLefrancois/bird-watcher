@@ -1,15 +1,15 @@
 <template>
   <router-link
-    class="text-decoration-underline text-center dp__pointer mt-3"
+    class="back-link"
     :to="{name: 'mes-observations'}"
   >
-    Retour à la liste de mes observations
+    ‹ Retour au carnet
   </router-link>
   <v-card
     class="mt-3"
     v-if="observationToShowItem"
   >
-    <v-card-title style="color:#6C733D;">
+    <v-card-title style="color:#495E2B;">
       Résumé de votre observation
     </v-card-title>
     <v-card-text>
@@ -45,17 +45,19 @@
         {{ format(observationToShowItem.startDate, 'dd/MM/yyy HH:mm') }} au
         {{ format(observationToShowItem.endDate, 'dd/MM/yyy HH:mm') }}
       </p>
-      <h3 class="mt-5 d-flex align-center">
+      <h3 class="mt-5 d-flex flex-wrap align-center">
         Oiseau{{ showPlurial('x') }} observé{{ showPlurial('s') }} ({{ observedBirds.length }}
         espèce{{ showPlurial('s') }})
         <v-btn
-          :icon="expand ? 'mdi-eye-off' : 'mdi-eye'"
+          :append-icon="expand ? 'mdi-chevron-up' : 'mdi-chevron-down'"
           :aria-expanded="expand"
           :aria-label="expand ? 'Masquer les détails' : 'Afficher les détails'"
           variant="text"
           :ripple="false"
           @click="expand = !expand"
-        />
+        >
+          {{ expand ? 'Masquer les détails' : 'Afficher les détails' }}
+        </v-btn>
       </h3>
       <v-list
         class="pt-1"
@@ -171,6 +173,7 @@ async function deleteObservation(observation) {
 </script>
 
 <style scoped>
+.back-link { display: inline-flex; align-items: center; min-height: 44px; color: #495e2b; font-weight: 600; }
 .v-card-text { overflow-wrap: anywhere; }
 p {
   font-size: 14px;
@@ -178,7 +181,7 @@ p {
 }
 
 h3 {
-  color: #6C733D;
+  color: #495E2B;
 }
 
 .v-list-item--density-default.v-list-item--one-line {

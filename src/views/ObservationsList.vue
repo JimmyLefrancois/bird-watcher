@@ -1,55 +1,61 @@
 <template>
-  <ObservationFilters
-    ref="filtersPanel"
-    @update-filters="updateFilters($event)"
-  />
-  <template v-if="filteredObservations && filteredObservations.length > 0">
-    <v-card
-      class="mt-3"
-      v-for="(observation, index) in filteredObservations"
-      :key="index"
-    >
-      <ObservationsListItem
-        :observation="observation"
-        :key="observation.id"
+  <div class="paper journal">
+    <div class="journal-heading">
+      <h1>Mon carnet</h1>
+      <ObservationFilters
+        ref="filtersPanel"
+        @update-filters="updateFilters($event)"
       />
-    </v-card>
-  </template>
-  <div
-    v-if="filteredObservations?.length === 0 && hasFilters"
-    class="mt-4 text-center"
-  >
-    <p role="status">
-      Aucune sortie ne correspond.
-    </p>
-    <v-btn
-      variant="outlined"
-      class="mt-3"
-      @click="filtersPanel.clear()"
+    </div>
+    <template v-if="filteredObservations && filteredObservations.length > 0">
+      <v-card
+        class="journal-entry"
+        flat
+        v-for="observation in filteredObservations"
+        :key="observation.id"
+      >
+        <ObservationsListItem
+          :observation="observation"
+          :key="observation.id"
+        />
+      </v-card>
+    </template>
+    <div
+      v-if="filteredObservations?.length === 0 && hasFilters"
+      class="mt-4 text-center"
     >
-      Effacer les filtres
-    </v-btn>
+      <p role="status">
+        Aucune sortie ne correspond.
+      </p>
+      <v-btn
+        variant="outlined"
+        class="mt-3"
+        @click="filtersPanel.clear()"
+      >
+        Effacer les filtres
+      </v-btn>
+    </div>
+    <template v-else-if="filteredObservations && filteredObservations.length === 0">
+      <p class="text-center mt-3">
+        Aucune observation à afficher.
+      </p>
+      <v-btn
+        :block="true"
+        :to="{name: 'nouvelle-observation'}"
+        prepend-icon="mdi-plus"
+        color="themeLightgreenColor"
+        class="mt-3"
+      >
+        Nouvelle observation
+      </v-btn>
+    </template>
+    <CollectionState
+      :failed="observationStore.loadFailed"
+      :loading="!endedObservations"
+      label="les observations"
+      @retry="observationStore.retry"
+    />
   </div>
-  <template v-else-if="filteredObservations && filteredObservations.length === 0">
-    <p class="text-center mt-3">
-      Aucune observation à afficher.
-    </p>
-    <v-btn
-      :block="true"
-      :to="{name: 'nouvelle-observation'}"
-      prepend-icon="mdi-plus"
-      color="themeLightgreenColor"
-      class="mt-3"
-    >
-      Nouvelle observation
-    </v-btn>
-  </template>
-  <CollectionState
-    :failed="observationStore.loadFailed"
-    :loading="!endedObservations"
-    label="les observations"
-    @retry="observationStore.retry"
-  />
 </template>
 
 <script setup>

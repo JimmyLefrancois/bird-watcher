@@ -1,7 +1,6 @@
 <template>
   <v-card-title
     class="font-weight-regular pb-0 pt-0 mb-2"
-    style="background-color: #6C733D"
   >
     <v-row
       class="place-heading"
@@ -9,8 +8,7 @@
     >
       <v-col class="place-title">
         <span
-          style="font-size: 16px"
-          class="text-white"
+          class="record-name"
         >
           <LocationName
             :observation="observation"
@@ -43,6 +41,7 @@
       >
         {{ birdsFromObservation.length }} espèce<span v-if="birdsFromObservation.length > 1">s</span>
       </span>
+      · {{ observation.observedBirds.length }} oiseau<span v-if="observation.observedBirds.length > 1">x</span>
     </p>
     <p>Du {{ format(observation.startDate, 'dd/MM/yyy HH:mm') }} au {{ format(observation.endDate, 'dd/MM/yyy HH:mm') }}</p>
   </v-card-subtitle>

@@ -12,3 +12,74 @@
   outline: 3px solid rgb(var(--v-theme-themeBlackColor));
   outline-offset: 2px;
 }
+
+/* Carnet de terrain */
+.v-application.field-book {
+  background: #f3f4ec;
+  color: #202e24;
+}
+.field-book .field-layout > .v-col-md-6 { max-width: 640px; flex-basis: 100%; }
+.field-book .v-btn, .v-overlay .v-btn {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+.field-book .v-btn:not(.v-btn--icon), .v-overlay .v-btn:not(.v-btn--icon) { border-radius: 12px; }
+.field-book .brand, .page-title, .journal-heading h1, .marsh {
+  font: bold 26px/1.15 Georgia, serif;
+  letter-spacing: -.5px;
+}
+.field-book .brand { margin-left: 0; font-size: clamp(18px, 5.5vw, 23px); }
+.field-book .v-bottom-navigation { border-top: 1px solid #dce1d7; }
+.field-book .v-bottom-navigation .v-btn { gap: 4px; }
+.field-book .v-bottom-navigation .v-btn--active { box-shadow: inset 0 4px #495e2b; }
+.paper, .field-book .v-main .v-card {
+  background: white;
+  border: 1px solid #dce1d7;
+  border-radius: 18px;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.field-book .v-card-title { white-space: normal; line-height: 1.35; }
+.new-trip, .edit-trip, .journal { padding: 16px; }
+.marsh {
+  margin: -16px -16px 18px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  height: clamp(110px, 35vw, 150px);
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, #eff1df, #eff1dfcf 32%, transparent 62%),
+              #eff1df url('./roseliere.svg') right center / auto 100% no-repeat;
+}
+.trip-options { margin: 8px 0 16px; display: grid; gap: 10px; }
+.trip-options .v-btn { min-height: 66px; padding: 8px 12px; border-color: #b7c1af; }
+.trip-options .v-btn__content { width: 100%; gap: 12px; justify-content: start; text-align: left; font-size: 16px; }
+.trip-options small { display: block; font-size: 14px; font-weight: 400; }
+.trip-options .v-icon:last-child { margin-left: auto; }
+.trip-options [aria-pressed=true] { background: #eef3e4; border: 2px solid #495e2b; }
+.journal-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.journal-heading .v-btn { min-height: 44px; padding: 0 4px; }
+.field-book .v-main .journal-entry { border: 0; border-top: 1px solid #dce1d7; border-radius: 0; padding: 8px 0; }
+.journal-entry .v-card-title, .journal-entry .v-card-subtitle, .journal-entry .v-card-actions { padding-inline: 0; }
+.record-name { font-weight: 650; font-size: 18px; }
+.journal-entry .v-card-actions { min-height: 44px; flex-wrap: wrap; }
+.journal-entry .v-card-actions .v-btn { min-height: 44px; font-size: 14px; }
+.field-book .v-main .v-field { box-shadow: none; border-radius: 12px; border: 1px solid #adb9a7; }
+.field-book .v-bottom-navigation { padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
+.field-book .v-main { margin-bottom: env(safe-area-inset-bottom); }
+.field-book .page-title { margin-bottom: 10px; }
+.field-book .trip-options .v-btn__content { display: flex; flex: 1; }
+.field-book .trip-options .v-btn { display: flex; }
+.field-book .v-field__outline { border-radius: inherit; }
+.field-book .v-field--filled .v-field__outline { display: none; }
+.field-book .v-field--focused { outline: 2px solid #495e2b; }
+.field-book .v-card-actions { flex-wrap: wrap; }
+.field-book .v-main .v-btn--block { min-height: 44px; }
+@media (max-width: 380px) {
+  .field-book .v-main > .v-container { padding-inline: 10px; }
+  .edit-trip { padding: 10px; }
+}
+.field-book .v-main :is(button, input, a) { scroll-margin-block: 124px 86px; }
+.field-book .counting button { scroll-margin-bottom: 156px; }
+.field-book .v-main .v-card .v-btn--variant-elevated, .field-book .paper .v-btn--variant-elevated { box-shadow: none; }

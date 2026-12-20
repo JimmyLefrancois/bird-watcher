@@ -8,11 +8,11 @@
         v-bind="props"
         variant="text"
         prepend-icon="mdi-incognito"
-        append-icon="mdi-information-outline"
-        class="text-none"
+        aria-label="Mode invité"
+        class="text-none px-2"
         height="44"
       >
-        Mode invité
+        Invité
       </v-btn>
     </template>
     <template #default="{ isActive }">
