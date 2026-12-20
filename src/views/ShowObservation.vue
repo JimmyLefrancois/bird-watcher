@@ -114,7 +114,7 @@
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";
 import {format} from 'date-fns'
-import {findBirdInBirdsList} from "@/helpers/birdHelpers";
+import {findBirdInBirdsList, sortBirds} from "@/helpers/birdHelpers";
 import router from "@/router";
 import RemoveObservation from "@/components/Dialogs/RemoveObservation.vue";
 import {useSnackbarStore} from "@/store/snackbar";
@@ -138,16 +138,9 @@ const observedBirds = computed(() => {
   return null
 })
 
-const sortedBirds = computed(() => {
-  if (observedBirds.value) {
-    const birds = observedBirds.value
-    return birds.sort((a, b) => {
-      return findBirdInBirdsList(a.id).text > findBirdInBirdsList(b.id).text ? 1 : -1
-    })
-  } else {
-    return []
-  }
-})
+const sortedBirds = computed(() =>
+  [...(observedBirds.value ?? [])].sort((a, b) => sortBirds.id(a.id, b.id))
+)
 
 const showPlurial = (plurialLetter) => observedBirds.value.length > 1 ? plurialLetter : ''
 

@@ -138,8 +138,9 @@
 </template>
 
 <script setup>
+import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
 import {birdsList} from '@/conf/birds.js'
-import { sortBirds } from "@/helpers/birdHelpers";
+import { createObservedBird, sortBirds } from "@/helpers/birdHelpers";
 import {ref, watch} from "vue";
 import BirdItemRow from "@/components/BirdItemRow";
 import {useObservationsStore} from "@/store/observations";
@@ -163,16 +164,6 @@ const displayBirdRemoveDialog = ref(false)
 const observationLoader = ref(false)
 const validationScope = 'observationScope'
 const expanded = ref([])
-
-function normalizedFilter(itemTitle, queryText, item) {
-  const bird = normalizeText(item.raw.text)
-  const birdQuery = normalizeText(queryText)
-  return bird.indexOf(birdQuery) > -1
-}
-
-function normalizeText(text) {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-zA-Z0-9 ]/g, ' ')
-}
 
 const rules = {
   observedBirds: {
@@ -220,14 +211,12 @@ function removeBirdFormList() {
 
 const selectedBird = ref(null)
 
-const headers = ref([{title: 'Nom', key: 'id'}, {title: 'Compteur', key: 'count'}])
-
 watch(
   () => selectedBird.value,
   (id) => {
     if (id !== null) {
-      document.activeElement.blur();
-      currentObservationToHandle.value.observedBirds.push({id: id, date: format(new Date(), "yyyy-MM-dd'T'HH:mm"), customId: crypto.randomUUID()})
+      document.activeElement?.blur?.()
+      currentObservationToHandle.value.observedBirds.push(createObservedBird(id))
       selectedBird.value = null
     }
   }

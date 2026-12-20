@@ -1,3 +1,4 @@
+import {format} from "date-fns"
 import {birdsList} from "@/conf/birds";
 
 export function findBirdInBirdsList(value) {
@@ -6,11 +7,22 @@ export function findBirdInBirdsList(value) {
   })
 }
 
+const french = new Intl.Collator('fr')
 export const sortBirds = {
   id: (a, b) => {
-    return findBirdInBirdsList(a).text > findBirdInBirdsList(b).text
+    return french.compare(findBirdInBirdsList(a).text, findBirdInBirdsList(b).text)
   },
   count: (a, b) => {
-    return a > b
+    return a - b
   }
+}
+
+export function createObservedBird(id, coordinates) {
+  const bird = {id, date: format(new Date(), "yyyy-MM-dd'T'HH:mm"), customId: crypto.randomUUID()}
+  const {latitude, longitude} = coordinates ?? {}
+  if (Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
+      Number.isFinite(longitude) && Math.abs(longitude) <= 180) {
+    Object.assign(bird, {latitude, longitude})
+  }
+  return bird
 }

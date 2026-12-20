@@ -3,7 +3,7 @@
     :icon="observationLocationName.icon"
     v-if="displayIcon"
   />
-  {{ observationLocationName.name }}
+  {{ observationLocationName.name || (observation.type === 1 ? 'Affût indisponible' : 'Lieu non renseigné') }}
 </template>
 
 <script setup>
@@ -25,12 +25,11 @@ const props = defineProps({
   }
 })
 
-const placeByObservation = getPlaceByObservation(props.observation)
-
 const observationLocationName = computed(() => {
-  if (placeByObservation?.value) {
+  const place = getPlaceByObservation(props.observation)
+  if (place) {
     return {
-      name: capitalize(placeByObservation.value.name),
+      name: capitalize(place.name),
       icon: 'mdi-home'
     }
   } else {

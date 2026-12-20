@@ -1,10 +1,15 @@
-import {addDoc, collection, deleteDoc, doc} from "firebase/firestore";
+import {addDoc, collection, updateDoc, doc} from "firebase/firestore";
 import {db} from "@/conf/firebase";
+import {useObservationSync} from '@/store/observationSync'
 
 export async function addPlaceRequest(place) {
-  return await addDoc(collection(db, 'places'), place)
+  const places = collection(db, 'places')
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) return addDoc(places, place)
+  const target = doc(places)
+  await useObservationSync().save(target, place, true)
+  return {id: target.id, local: true}
 }
 
 export async function removePlaceRequest(place) {
-  await deleteDoc(doc(db, "places", place.id))
+  await updateDoc(doc(db, "places", place.id), {archived: true})
 }

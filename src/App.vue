@@ -70,7 +70,7 @@
             <v-list-item>
               <v-switch
                 color="primary"
-                v-model="geolocationUsed"
+                :model-value="isUsingGeolocation"
                 label="Géolocalisation"
                 hide-details
                 @update:model-value="changePermission"
@@ -91,12 +91,16 @@
           md="6"
         >
           <ReloadPWa />
+          <ObservationSync v-if="currentUser" />
           <AnonymousInformations
             v-if="currentUser && currentUser.isAnonymous"
             :key="userKey"
           />
           <BaseSnackbar />
-          <router-view />
+          <router-view
+            v-if="currentUser || !router.currentRoute.value.meta.requiresAuth"
+            :key="currentUser?.uid"
+          />
         </v-col>
       </v-row>
     </v-container>
@@ -104,7 +108,7 @@
 </template>
 
 <script setup>
-import {onBeforeMount, ref} from "vue";
+import {onScopeDispose, ref, watch} from "vue";
 import router from "@/router"
 import {useUsersStore} from "@/store/users";
 import {useGeolocationStore} from "@/store/geolocation";
@@ -113,18 +117,17 @@ import AnonymousInformations from "@/views/AnonymousInformations";
 import BaseSnackbar from "@/components/BaseSnackbar";
 import {useSnackbarStore} from "@/store/snackbar";
 import ReloadPWa from "@/components/ReloadPWa.vue";
+import ObservationSync from "@/components/ObservationSync.vue"
 
 const geolocationStore = useGeolocationStore()
 const { isUsingGeolocation } = storeToRefs(geolocationStore)
 const { watchPosition, stopWatching } = geolocationStore
-const geolocationUsed = isUsingGeolocation
 
 const userStore = useUsersStore()
 const {currentUser, userKey} = storeToRefs(userStore)
 const drawer = ref(false)
 
-const store = useUsersStore()
-const {fetchUser, logout} = store
+const {fetchUser, logout} = userStore
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
 
 function changePermission(value) {
@@ -137,7 +140,6 @@ function changePermission(value) {
 
 async function logoutUser() {
   try {
-    await router.push({'name': 'connexion'})
     await logout()
     updateSnackbar({
       type: 'success',
@@ -148,8 +150,11 @@ async function logoutUser() {
   }
 }
 
-onBeforeMount(() => {
-  fetchUser()
+onScopeDispose(fetchUser())
+
+watch(() => currentUser.value?.uid, (uid, previous) => {
+  if (!previous || !router.currentRoute.value.meta.requiresAuth) return
+  router.replace({ name: uid ? 'accueil' : 'connexion' })
 })
 
 </script>
