@@ -135,7 +135,7 @@ export const useObservationsStore = defineStore('observations', () => {
       ...observation,
       updatedDate: format(new Date(), "yyyy-MM-dd'T'HH:mm")
     })
-    if (editingObservation.value === target.id) editingObservation.value = null
+    // Le changement de route libère le formulaire après confirmation.
   }
 
   function removeObservation(observation) {
