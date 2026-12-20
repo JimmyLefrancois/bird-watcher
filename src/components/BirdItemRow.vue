@@ -12,7 +12,7 @@
 </template>
 <script setup>
 
-import { createObservedBird, findBirdInBirdsList } from "@/helpers/birdHelpers";
+import { createObservedBird, createRetrospectiveBird, findBirdInBirdsList } from "@/helpers/birdHelpers";
 import { useObservationsStore } from "@/store/observations";
 import {storeToRefs} from "pinia";
 import {useGeolocationStore} from "@/store/geolocation";
@@ -31,9 +31,11 @@ const props = defineProps({
 
 function addBird() {
   const position = isUsingGeolocation.value && props.type === 'create' ? coordinates.value : null
-  const birdToAdd = createObservedBird(props.bird.id, position)
+  const birdToAdd = props.type === 'edit'
+    ? createRetrospectiveBird(props.bird.id)
+    : createObservedBird(props.bird.id, position)
   currentObservationToHandle.value.observedBirds.push(birdToAdd)
-  if (!currentObservationToHandle.value.endDate) {
+  if (props.type === 'create') {
     updateBirdsListFromCurrentObservation(currentObservationListItem.value)
   }
 }

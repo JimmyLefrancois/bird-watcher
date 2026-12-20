@@ -26,3 +26,12 @@ export function createObservedBird(id, coordinates) {
   }
   return bird
 }
+
+// Une correction a posteriori ne donne ni l’heure du relevé ni sa position.
+export function createRetrospectiveBird(id) {
+  return {id, customId: crypto.randomUUID(), date: null}
+}
+
+export function sightingTime(date) {
+  return date ? 'Observé à ' + format(new Date(date), 'HH:mm') : 'Heure inconnue'
+}

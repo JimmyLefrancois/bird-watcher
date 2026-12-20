@@ -4,7 +4,7 @@
   >
     <div class="d-flex">
       <p class="d-flex align-center">
-        Observé à {{ getHoursAndMinutes(bird.date) }}
+        {{ sightingTime(bird.date) }}
       </p>
       <v-btn
         density="comfortable"
@@ -36,7 +36,7 @@
 import RemoveBirdFromObservation from "@/components/Dialogs/RemoveBirdFromObservation.vue";
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";
-import {format} from "date-fns";
+import {sightingTime} from '@/helpers/birdHelpers'
 import AddCommentaireToBird from "@/components/Dialogs/AddCommentaireToBird.vue";
 
 const observationStore = useObservationsStore()
@@ -59,9 +59,6 @@ function removeBirdFromObservedBirds() {
   }
 }
 
-const getHoursAndMinutes = (date) => {
-  return format(new Date(date), 'HH:mm')
-}
 
 function setGender(gender, bird) {
   const selectedBird = currentObservationToHandle.value.observedBirds.find((observedBird) => bird.customId === observedBird.customId)

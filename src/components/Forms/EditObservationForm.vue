@@ -55,33 +55,33 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <p>Date de début : </p>
-    <VueDatePicker
-      required
-      locale="fr"
-      placeholder="Select Date"
-      cancel-text="Fermer"
-      select-text="Valider"
-      class="mb-2"
-      auto-apply
-      format="dd/MM/yyy HH:mm"
-      :model-value="currentObservationToHandle.startDate"
-      @update:model-value="setFormatedStartDate"
-      @blur="v$.endDate.$touch()"
-    />
-    <p>Date de fin : </p>
-    <VueDatePicker
-      required
-      locale="fr"
-      cancel-text="Fermer"
-      select-text="Valider"
-      class="mb-5"
-      auto-apply
-      format="dd/MM/yyy HH:mm"
-      :model-value="currentObservationToHandle.endDate"
-      @update:model-value="setFormatedEndDate"
-      @blur="v$.startDate.$touch()"
-    />
+    <div
+      v-for="field in dateFields"
+      :key="field.key"
+      class="mb-3"
+    >
+      <label :for="'dp-input-' + field.key">{{ field.label }}</label>
+      <VueDatePicker
+        :uid="field.key"
+        required
+        locale="fr"
+        cancel-text="Fermer"
+        select-text="Valider"
+        auto-apply
+        format="dd/MM/yyyy HH:mm"
+        :model-value="currentObservationToHandle[field.key]"
+        :state="v$[field.key].$error ? false : null"
+        @update:model-value="setDate(field.key, $event)"
+        @blur="v$[field.key].$touch()"
+      />
+      <p
+        v-if="v$[field.key].$error"
+        role="alert"
+        class="text-error text-body-2"
+      >
+        {{ v$[field.key].$errors[0].$message }}
+      </p>
+    </div>
     <v-autocomplete
       variant="solo-filled"
       :items="birdsList"
@@ -140,14 +140,14 @@
 <script setup>
 import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
 import {birdsList} from '@/conf/birds.js'
-import { createObservedBird, sortBirds } from "@/helpers/birdHelpers";
+import { createRetrospectiveBird, sortBirds } from "@/helpers/birdHelpers";
 import {ref, watch} from "vue";
 import BirdItemRow from "@/components/BirdItemRow";
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";
 import {useVuelidate} from "@vuelidate/core";
 import {helpers, minLength, required} from "@vuelidate/validators";
-import { format } from 'date-fns'
+import { format, isValid, parseISO } from 'date-fns'
 import router from "@/router";
 import {useSnackbarStore} from "@/store/snackbar";
 import AddCommentaireToObservation from "@/components/Dialogs/AddCommentaireToObservation.vue";
@@ -170,15 +170,27 @@ const rules = {
     minLength: helpers.withMessage('Au moins un oiseau doit être dans la liste.', minLength(1)),
     required: helpers.withMessage('Ce champs est obligatoire.', required)
   },
-  startDate: {required: helpers.withMessage('Ce champs est obligatoire.', required)},
-  endDate: {required: helpers.withMessage('Ce champs est obligatoire.', required)},
+  startDate: { valid: helpers.withMessage('Indiquez la date de début.', validDate) },
+  endDate: {
+    valid: helpers.withMessage('Indiquez la date de fin.', validDate),
+    chronological: helpers.withMessage('La fin doit être à la même heure que le début ou après.', (end, row) =>
+      !validDate(end) || !validDate(row.startDate) || parseISO(end) >= parseISO(row.startDate))
+  }
 }
 
-function setFormatedStartDate(date) {
-  currentObservationToHandle.value.startDate = format(new Date(date), "yyyy-MM-dd'T'HH:mm")
+const dateFields = [
+  { key: 'startDate', label: 'Date de début' },
+  { key: 'endDate', label: 'Date de fin' }
+]
+
+function validDate(value) {
+  return typeof value === 'string' && isValid(parseISO(value))
 }
-function setFormatedEndDate(date) {
-  currentObservationToHandle.value.endDate = format(new Date(date), "yyyy-MM-dd'T'HH:mm")
+
+function setDate(key, date) {
+  currentObservationToHandle.value[key] = isValid(date) ? format(date, "yyyy-MM-dd'T'HH:mm") : null
+  v$.value[key].$touch()
+  if (key === 'startDate' && currentObservationToHandle.value.endDate) v$.value.endDate.$touch()
 }
 
 let v$ = useVuelidate(rules, currentObservationToHandle, { $scope: validationScope })
@@ -216,7 +228,7 @@ watch(
   (id) => {
     if (id !== null) {
       document.activeElement?.blur?.()
-      currentObservationToHandle.value.observedBirds.push(createObservedBird(id))
+      currentObservationToHandle.value.observedBirds.push(createRetrospectiveBird(id))
       selectedBird.value = null
     }
   }
