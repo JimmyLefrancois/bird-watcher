@@ -113,6 +113,7 @@
 </template>
 
 <script setup>
+import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
 import {birdsList} from '@/conf/birds.js'
 import {createObservedBird, sortBirds} from "@/helpers/birdHelpers";
 import BirdItemRow from "@/components/BirdItemRow";
@@ -146,17 +147,6 @@ const displayBirdRemoveDialog = ref(false)
 const observationLoader = ref(false)
 const expanded = ref([])
 const selectedBird = ref(null)
-const headers = ref([{title: 'Nom', key: 'id'}, {title: 'Compteur', key: 'count'}])
-
-function normalizedFilter(itemTitle, queryText, item) {
-  const bird = normalizeText(item.raw.text)
-  const birdQuery = normalizeText(queryText)
-  return bird.indexOf(birdQuery) > -1
-}
-
-function normalizeText(text) {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-zA-Z0-9 ]/g, ' ')
-}
 
 async function finaliseObservation() {
   if (observationLoader.value) return
