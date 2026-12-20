@@ -33,13 +33,13 @@ beforeEach(() => {
   const app = createApp({}).provide(ssrContextKey, {})
   form = app.runWithContext(() => Active.setup({}, {expose: vi.fn()}))
   row = app.runWithContext(() => Row.setup({bird: {id: 7}, type: 'create'}, {
-    expose: vi.fn(), emit: (name, bird) => form.remember(bird)
+    expose: vi.fn(), emit: vi.fn()
   }))
 })
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('annule le bon individu par identifiant après une recherche et un + en mode avion', async () => {
+it('retire le bon individu après confirmation après une recherche et un + en mode avion', async () => {
   form.selectedBird.value = 7
   await nextTick()
   await vi.waitFor(() => expect(useObservationSync().copies.size).toBe(1))
@@ -47,9 +47,10 @@ it('annule le bon individu par identifiant après une recherche et un + en mode 
   const second = birds[1]
   row.addBird()
   expect(form.summary.value).toBe('1 espèce · 3 oiseaux')
+  form.requestRemoval(7)
   birds.reverse()
-  form.undoLast()
-  form.undoLast()
+  form.confirmRemoval()
+  form.confirmRemoval()
   expect(birds).toEqual([second, first])
   expect(form.summary.value).toBe('1 espèce · 2 oiseaux')
   expect(useObservationSync().copies.get('A').data.observedBirds).toEqual([second, first])
@@ -60,8 +61,9 @@ it('annule le bon individu par identifiant après une recherche et un + en mode 
 it('ne retire rien si le dernier ajout a déjà été supprimé', async () => {
   form.selectedBird.value = 7
   await nextTick()
+  form.requestRemoval(7)
   store.currentObservationListItem.observedBirds.pop()
-  form.undoLast()
+  form.confirmRemoval()
   expect(store.currentObservationListItem.observedBirds).toEqual([first])
 })
 
@@ -76,7 +78,6 @@ it('retire uniquement le dernier individu de l’espèce demandée sans perdre l
   expect(birds).toHaveLength(3)
   form.confirmRemoval()
   expect(birds).toEqual([first, other])
-  expect(form.lastBird.value).toBe(other)
   expect(useObservationSync().copies.get('A').data.observedBirds).toEqual([first, other])
 })
 

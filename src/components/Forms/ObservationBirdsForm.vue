@@ -36,7 +36,6 @@
             :expanded="isExpanded(internalItem)"
             @toggle="toggleExpand(internalItem)"
             @minus="requestRemoval(item.id)"
-            @added="remember"
           />
         </tr>
       </template>
@@ -56,19 +55,6 @@
       <template #bottom />
     </v-data-table>
 
-    <button
-      v-if="lastBird"
-      class="undo"
-      type="button"
-      @click="undoLast"
-    >
-      <v-icon
-        icon="mdi-undo"
-        size="20"
-      />
-      Annuler
-      <span>{{ findBirdInBirdsList(lastBird.id).text }}</span>
-    </button>
     <AddCommentaireToObservation />
     <div class="finish">
       <EndObservation
@@ -83,47 +69,9 @@
         @cancel-observation="cancelObservation"
       />
     </div>
-    <v-dialog
-      v-model="searchOpen"
-      max-width="560"
-    >
-      <template #activator="{ props }">
-        <div class="add-species">
-          <v-btn
-            v-bind="props"
-            color="themeDarkGreenColor"
-            prepend-icon="mdi-magnify"
-            block
-            height="54"
-          >
-            Ajouter une espèce
-          </v-btn>
-        </div>
-      </template>
-      <v-card class="pa-3">
-        <div class="d-flex align-center justify-space-between">
-          <strong>Ajouter une espèce</strong>
-          <v-btn
-            icon="mdi-close"
-            variant="text"
-            aria-label="Fermer"
-            @click="searchOpen = false"
-          />
-        </div>
-        <v-autocomplete
-          autofocus
-          variant="outlined"
-          :items="birdsList"
-          item-value="value"
-          item-title="text"
-          :custom-filter="normalizedFilter"
-          class="search"
-          hide-details
-          label="Chercher et ajouter un oiseau"
-          v-model="selectedBird"
-        />
-      </v-card>
-    </v-dialog>
+    <div class="add-species">
+      <BirdSearch @select="selectedBird = $event" />
+    </div>
     <v-dialog
       :model-value="!!pendingRemoval"
       max-width="420"
@@ -156,8 +104,8 @@
 </template>
 
 <script setup>
-import {birdHeaders, normalizedFilter} from '@/helpers/birdTable'
-import {birdsList} from '@/conf/birds.js'
+import {birdHeaders} from '@/helpers/birdTable'
+import BirdSearch from '@/components/BirdSearch.vue'
 import {createObservedBird, sightingTime, findBirdInBirdsList, sortBirds} from "@/helpers/birdHelpers";
 import BirdItemRow from "@/components/BirdItemRow";
 import EndObservation from "@/components/Dialogs/EndObservation.vue";
@@ -178,7 +126,6 @@ import {useObservationSync} from '@/store/observationSync'
 import {useOnline} from '@vueuse/core'
 
 const headers = [birdHeaders[0], {...birdHeaders[1], width: 146}]
-const searchOpen = ref(false)
 const pendingRemoval = ref(null)
 function requestRemoval(id) {
   pendingRemoval.value = currentObservationListItem.value.observedBirds.filter(bird => bird.id === id).at(-1)
@@ -211,21 +158,12 @@ const summary = computed(() => {
   const total = currentObservationListItem.value.observedBirds.length
   return species + (species > 1 ? ' espèces' : ' espèce') + ' · ' + total + (total > 1 ? ' oiseaux' : ' oiseau')
 })
-const lastId = ref(null)
-const lastBird = computed(() => lastId.value && currentObservationListItem.value?.observedBirds.find(bird => bird.customId === lastId.value))
-function remember(bird) {
-  lastId.value = bird.customId
-}
-function undoLast() {
-  removeIndividual(lastBird.value)
-}
 function removeIndividual(target) {
   const observation = currentObservationListItem.value
   if (!observation || !target || observationLoader.value) return
   const index = observation.observedBirds.indexOf(target)
   if (index < 0) return
   observation.observedBirds.splice(index, 1)
-  if (target.customId === lastId.value) lastId.value = null
   updateBirdsListFromCurrentObservation(observation)
 }
 
@@ -274,9 +212,7 @@ watch(
     if (id !== null) {
       const birdToAdd = createObservedBird(id, isUsingGeolocation.value ? coordinates.value : null)
       currentObservationListItem.value.observedBirds.push(birdToAdd)
-      remember(birdToAdd)
       updateBirdsListFromCurrentObservation(currentObservationListItem.value)
-      searchOpen.value = false
       selectedBird.value = null
     }
   }
@@ -286,14 +222,12 @@ watch(
 
 <style scoped>
 .counting { padding: 0 12px 12px; }
-.trip, .undo { display: flex; align-items: center; gap: 6px; }
+.trip { display: flex; align-items: center; gap: 6px; }
 .trip { justify-content: space-between; padding-top: 8px; }
 .trip h1 { overflow-wrap: anywhere; font: bold 22px/1.2 Georgia, serif !important; }
 .status { padding-bottom: 12px; font-size: 14px; }
 .summary { padding: 12px; background: #edf1e2; margin: 0 -12px; position: sticky; top: 64px; z-index: 3; }
 .counting :deep(.v-btn--block) { min-height: 44px; }
-.undo { min-height: 44px; color: #42501d; font-weight: 600; width: 100%; }
-.undo span { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .finish { display: grid; grid-template-columns: minmax(0, 1fr) 48px; margin-top: 8px; }
 .add-species {
   position: fixed;

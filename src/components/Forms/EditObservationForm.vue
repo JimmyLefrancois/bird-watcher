@@ -92,17 +92,15 @@
         {{ v$[field.key].$errors[0].$message }}
       </p>
     </div>
-    <v-autocomplete
-      variant="solo-filled"
-      :items="birdsList"
-      item-value="value"
-      item-title="text"
-      :custom-filter="normalizedFilter"
-      :error-messages="v$.observedBirds.$errors.map(e => e.$message)"
-      @blur="v$.observedBirds.$touch()"
-      label="Chercher et ajouter un oiseau"
-      v-model="selectedBird"
-    />
+    <BirdSearch @select="selectedBird = $event" />
+    <p
+      v-for="error in v$.observedBirds.$errors"
+      :key="error.$uid"
+      role="alert"
+      class="text-error"
+    >
+      {{ error.$message }}
+    </p>
     <v-data-table
       v-model:expanded="expanded"
       :headers="headers"
@@ -151,8 +149,8 @@
 </template>
 
 <script setup>
-import {birdHeaders as headers, normalizedFilter} from '@/helpers/birdTable'
-import {birdsList} from '@/conf/birds.js'
+import {birdHeaders as headers} from '@/helpers/birdTable'
+import BirdSearch from '@/components/BirdSearch.vue'
 import { createRetrospectiveBird, sortBirds } from "@/helpers/birdHelpers";
 import {ref, watch} from "vue";
 import BirdItemRow from "@/components/BirdItemRow";

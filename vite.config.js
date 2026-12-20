@@ -40,7 +40,7 @@ export default defineConfig({
         name: "Plumes en vue",
         short_name: 'Plumes en vue',
         description: 'Recensez toutes vos observations ornithologiques au même endroit !',
-        theme_color: '#9DA65D',
+        theme_color: '#B9CA86',
         lang: 'fr',
         icons: [
           {

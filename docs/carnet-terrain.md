@@ -5,7 +5,7 @@ La barre du bas donne accès à l’accueil, à la sortie et au carnet. La sorti
 ## Sur le terrain
 
 1. Choisir Affût pour retrouver un lieu enregistré, ou Promenade pour saisir un nom libre.
-2. Démarrer la sortie. « Ajouter une espèce » ouvre la recherche. Choisir un résultat compte le premier individu.
+2. Démarrer la sortie. « Ajouter une espèce » ouvre la recherche en plein écran. Les résultats exacts passent avant les suggestions, même avec des accents ou des traits d’union. Saisir « mesnage bleue » permet de retrouver la mésange bleue. Choisir un résultat compte le premier individu.
 3. Utiliser + pour ajouter un individu. Le bouton − propose de retirer le dernier individu ajouté de cette espèce. Vérifier son heure et ses éventuelles annotations avant de confirmer.
 4. Pour corriger un autre individu, toucher son nom d’espèce puis retrouver son heure dans les détails. Les commandes de sexe, de commentaire et de suppression restent individuelles.
 5. Le commentaire de la sortie et sa finalisation restent sous la liste. En cas de coupure, déplier l’état de synchronisation pour accéder aux copies locales.
