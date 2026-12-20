@@ -1,84 +1,41 @@
-# essentials
+# Plumes en vue
 
-## Project setup
+[Ouvrir Plumes en vue](https://bird-watcher-85fb3.web.app/)
 
-```
-# yarn
-yarn
+Plumes en vue est un carnet de terrain pour compter les oiseaux et garder une trace de vos sorties. Vous pouvez retrouver une observation par lieu ou par espèce. Si vous partez dans un coin sans réseau, ouvrez l’application et connectez-vous avant de partir.
 
-# npm
-npm install
+## Première sortie
 
-# pnpm
-pnpm install
+1. Connectez-vous ou choisissez **Continuer en invité**.
+2. Ouvrez **Nouvelle observation**. Choisissez **Affût** pour réutiliser un lieu enregistré ou en créer un avec **+**. En **Promenade**, saisissez librement le nom du lieu.
+3. Touchez **Créer Observation**, puis cherchez une espèce. Par exemple, tapez « mesange » et sélectionnez « Mésange bleue ». La première est déjà comptée. Si vous en voyez une deuxième, touchez **+** sur la même ligne.
+4. Dépliez la ligne pour annoter un individu ou le retirer du décompte. Vous pouvez aussi commenter toute la sortie. La géolocalisation est facultative.
+5. Touchez **Finaliser la sortie**, puis **Finaliser**. Vous la retrouverez dans **Mes observations**. Dans **Filtres**, choisissez d’abord le type de sortie pour faire apparaître le champ du lieu.
 
-# bun
-bun install
-```
+En mode invité, utilisez **Créer mon compte** depuis la même session pour retrouver vos observations sur un autre appareil. Si l’inscription échoue, restez connecté et réessayez. Vos sorties ne sont pas transférées si vous vous connectez à un compte existant.
 
-### Compiles and hot-reloads for development
+## Questions pratiques
 
-```
-# yarn
-yarn dev
+- [Comment savoir si ma sortie a bien été enregistrée hors connexion ?](docs/sorties-hors-ligne.md)
+- [Comment retirer un affût de la liste sans perdre son nom dans l’historique ?](docs/archivage-affuts.md)
 
-# npm
-npm run dev
+## Développement
 
-# pnpm
-pnpm dev
-
-# bun
-bun run dev
-```
-
-### Compiles and minifies for production
-
-```
-# yarn
-yarn build
-
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# bun
-bun run build
-```
-
-### Lints and fixes files
-
-```
-# yarn
-yarn lint
-
-# npm
-npm run lint
-
-# pnpm
-pnpm lint
-
-# bun
-bun run lint
-```
-
-### Customize configuration
-
-See [Configuration Reference](https://vitejs.dev/config/).
-
-## Vérifier une pull request
-
-Avec Node.js 24 et npm, depuis la racine du dépôt, exécuter les mêmes étapes que GitHub Actions.
+Le projet utilise Vue 3, Vuetify, Pinia et Firebase. Avec Node.js 24 et npm, vous pouvez lancer les tests sans configurer Firebase.
 
 ```sh
+git clone https://github.com/JimmyLefrancois/bird-watcher.git
+cd bird-watcher
+git switch develop
 npm ci
 npm test
-npm exec -- eslint . --ignore-path .gitignore --ext .js,.vue
-npm run build
 ```
 
-Vitest découvre les tests dans le dépôt. Utiliser uniquement des données fictives, des doubles ou des émulateurs locaux. Ces contrôles ne nécessitent aucune clé Firebase. La commande ESLint ci-dessus laisse les fichiers intacts, tandis que `npm run lint` applique les corrections.
+Pour ouvrir l’application en local, [configurez un projet Firebase de test](docs/developpement.md) puis lancez `npm run dev`. Le test de reconnexion et les tests des règles nécessitent [l’émulateur Firestore](rules/README.md).
 
-Le workflow de contrôle s’exécute pour les PR vers `develop`. Il ne publie rien. Les workflows de déploiement restent séparés.
+| Besoin | Guide |
+| --- | --- |
+| Installer le projet, vérifier une modification ou publier une version | [Développement et déploiement](docs/developpement.md) |
+| Comprendre les accès aux données et les tester | [Règles Firestore](rules/README.md) |
+| Mettre à jour un paquet ou tester le cache de l’application | [Dépendances et mises à jour](docs/dependances.md) |
+| Préparer une contribution | [Conventions du dépôt](AGENTS.md) |
