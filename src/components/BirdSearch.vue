@@ -10,7 +10,7 @@
       <v-btn
         v-bind="activator"
         block
-        height="54"
+        height="48"
         color="themeDarkGreenColor"
         prepend-icon="mdi-magnify"
       >

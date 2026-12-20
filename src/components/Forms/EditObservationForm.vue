@@ -256,7 +256,7 @@ watch(
 <style scoped>
 .save-bar {
   position: sticky;
-  top: 64px;
+  top: var(--v-layout-top);
   z-index: 3;
   padding: 8px 0;
   background: white;

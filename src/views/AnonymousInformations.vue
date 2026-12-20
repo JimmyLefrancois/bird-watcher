@@ -1,19 +1,24 @@
-<template class="anonymous-infos">
+<template>
   <v-dialog
     transition="dialog-top-transition"
     :fullscreen="true"
   >
     <template #activator="{ props }">
-      <v-btn
+      <button
         v-bind="props"
-        variant="text"
-        prepend-icon="mdi-incognito"
-        aria-label="Mode invité"
-        class="text-none px-2"
-        height="44"
+        type="button"
+        aria-label="Plumes en vue · Mode invité"
+        class="guest-brand"
       >
-        Invité
-      </v-btn>
+        <span><slot /></span>
+        <span class="guest-label">
+          <v-icon
+            icon="mdi-incognito"
+            size="16"
+          />
+          Invité
+        </span>
+      </button>
     </template>
     <template #default="{ isActive }">
       <v-card>
