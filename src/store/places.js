@@ -13,12 +13,8 @@ export const useObservationsPlacesStore = defineStore('places', () => {
   const userObservationsPlacesQuery = computed(() => currentUser.value && query(collection(db, 'places'), where("user", "==", currentUser.value.uid)))
   const observationsPlacesList = useFirestore(userObservationsPlacesQuery, null)
 
-  async function addObservationPlace(place) {
-    try {
-      return await addPlaceRequest(place)
-    } catch (error) {
-      console.log(error)
-    }
+  function addObservationPlace(place) {
+    return addPlaceRequest(place)
   }
 
   function getPlaceByObservation(observation) {
@@ -37,12 +33,8 @@ export const useObservationsPlacesStore = defineStore('places', () => {
     }
   }
 
-  async function removePlace(place) {
-    try {
-      await removePlaceRequest(place)
-    } catch (error) {
-      console.log(error)
-    }
+  function removePlace(place) {
+    return removePlaceRequest(place)
   }
 
   return {

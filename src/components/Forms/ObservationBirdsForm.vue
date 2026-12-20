@@ -20,6 +20,7 @@
         cols="2"
       >
         <CancelObservation
+          :observation-loader="observationLoader"
           @cancel-observation="cancelObservation"
         />
       </v-col>
@@ -159,27 +160,36 @@ function normalizeText(text) {
 }
 
 async function finaliseObservation() {
+  if (observationLoader.value) return
   observationLoader.value = true
   try {
     await endObservation()
-    updateSnackbar({
-      type: 'success',
-      text: 'Votre observation a bien été enregistrée.'
-    })
-    await router.push({name: 'mes-observations'})
-  } catch (error) {
-    errorSnackbar()
+  } catch {
+    errorSnackbar("La sortie n’a pas pu être finalisée. Réessayez.")
+    return
+  } finally {
+    observationLoader.value = false
   }
-  observationLoader.value = false
+  updateSnackbar({
+    type: 'success',
+    text: 'Votre observation a bien été enregistrée.'
+  })
+  await router.push({name: 'mes-observations'})
 }
 
 async function cancelObservation() {
+  if (observationLoader.value) return
+  const observation = currentObservationListItem.value
+  observationLoader.value = true
   try {
-    await removeObservation(currentObservationListItem.value)
-    await clearCurrentObservation()
-  } catch (error) {
-    errorSnackbar()
+    await removeObservation(observation)
+  } catch {
+    errorSnackbar("La sortie n’a pas pu être annulée. Réessayez.")
+    return
+  } finally {
+    observationLoader.value = false
   }
+  if (observationStore.currentObservation === observation.id) clearCurrentObservation()
   await router.push({name: 'accueil'})
 }
 

@@ -3,6 +3,7 @@
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
+        :disabled="observationLoader"
         :block="true"
         color="red"
         icon="mdi-cancel"
@@ -28,6 +29,8 @@
           <v-btn
             color="green"
             prepend-icon="mdi-check"
+            :disabled="observationLoader"
+            :loading="observationLoader"
             @click="cancelObservation"
           >
             Oui
@@ -40,6 +43,7 @@
 
 <script setup>
 
+  defineProps({ observationLoader: Boolean })
   const emit = defineEmits(['cancelObservation'])
 
   function cancelObservation() {

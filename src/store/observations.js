@@ -13,10 +13,12 @@ import {
   updateBirdsListFromCurrentObservationRequest
 } from "@/conf/requests/observations";
 import router from "@/router";
+import {useSnackbarStore} from "@/store/snackbar";
 
 export const useObservationsStore = defineStore('observations', () => {
 
   const userStore = useUsersStore()
+  const {errorSnackbar} = useSnackbarStore()
   const { currentUser } = storeToRefs(userStore)
   const currentObservation = useStorage('currentObservation', null)
   const editingObservation = useStorage('editingObservation', null)
@@ -35,12 +37,9 @@ export const useObservationsStore = defineStore('observations', () => {
   }))
 
   async function addObservation(observation) {
-    try {
-      const data = await addObservationRequest(observation)
-      currentObservation.value = data.id
-    } catch (error) {
-      console.log(error)
-    }
+    const owner = observation.user
+    const data = await addObservationRequest(observation)
+    if (currentUser.value?.uid === owner) currentObservation.value = data.id
   }
 
   async function updateBirdsListFromCurrentObservation(observation) {
@@ -53,7 +52,8 @@ export const useObservationsStore = defineStore('observations', () => {
     try {
       await updateBirdsListFromCurrentObservationRequest(target, observation)
     } catch (error) {
-      console.log(error)
+      // Les ajouts et retraits d’oiseaux sont enregistrés en arrière-plan.
+      errorSnackbar("La liste des oiseaux n’a pas pu être enregistrée. Vérifiez la sortie.")
     }
   }
 
@@ -65,40 +65,32 @@ export const useObservationsStore = defineStore('observations', () => {
   }
 
   async function addCommentaireToObservation(commentaire, mode) {
-    try {
-      const query = mode === 'create' ? currentObservationQuery.value : currentEditingObservationQuery.value
-      await addCommentaireToCurrentObservationRequest(query, commentaire)
-    } catch (error) {
-      console.log(error)
-    }
+    const target = mode === 'create' ? currentObservationQuery.value : currentEditingObservationQuery.value
+    await addCommentaireToCurrentObservationRequest(target, commentaire)
   }
 
   async function endObservation() {
+    const target = currentObservationQuery.value
     const date = format(new Date(), "yyyy-MM-dd'T'HH:mm")
-    try {
-      await endObservationRequest(currentObservationQuery.value, date)
-    } catch (error) {
-      console.log(error)
-    }
-    clearCurrentObservation()
+    await endObservationRequest(target, date)
+    if (currentObservation.value === target.id) clearCurrentObservation()
   }
 
   async function editObservation() {
-    currentEditingObservationListItem.value.updatedDate = format(new Date(), "yyyy-MM-dd'T'HH:mm")
-    try {
-      await editObservationRequest(currentEditingObservationQuery.value, currentEditingObservationListItem.value)
-      editingObservation.value = null
-    } catch (error) {
-      console.log(error)
+    const target = currentEditingObservationQuery.value
+    const observation = currentEditingObservationListItem.value
+    if (!target || observation?.id !== target.id) {
+      throw new Error("La sortie à modifier n’est plus disponible.")
     }
+    await editObservationRequest(target, {
+      ...observation,
+      updatedDate: format(new Date(), "yyyy-MM-dd'T'HH:mm")
+    })
+    if (editingObservation.value === target.id) editingObservation.value = null
   }
 
-  async function removeObservation(observation) {
-    try {
-      await removeObservationRequest(observation)
-    } catch (error) {
-      console.log(error)
-    }
+  function removeObservation(observation) {
+    return removeObservationRequest(observation)
   }
 
   // const currentObservationToHandle = router.currentRoute.value.name === 'nouvelle-observation' ? currentObservationListItem : currentEditingObservationListItem
