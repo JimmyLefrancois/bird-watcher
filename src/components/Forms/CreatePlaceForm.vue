@@ -40,6 +40,7 @@
           >
             <v-text-field
               v-model="place.name"
+              :disabled="observationLoader"
               required
               :clearable="true"
               @update:model-value="v$.name.$touch()"
@@ -55,7 +56,6 @@
               class="mt-3"
               :loading="observationLoader"
               :disabled="observationLoader"
-              @click="addPlace(isActive)"
             >
               Ajouter le lieu d'observation
             </v-btn>
@@ -80,7 +80,7 @@ const userStore = useUsersStore();
 const {currentUser} = storeToRefs(userStore)
 const observationsPlacesStore = useObservationsPlacesStore()
 const { addObservationPlace } = observationsPlacesStore
-const { observationsPlacesList } = storeToRefs(observationsPlacesStore)
+const { activePlaces: observationsPlacesList } = storeToRefs(observationsPlacesStore)
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
 const observationLoader = ref(false)
 const emit = defineEmits(['addPlace'])
@@ -99,15 +99,17 @@ if (currentUser.value) {
 }
 
 const existingNames = computed(() => {
-  return observationsPlacesList.value.map((place) => place.name.toLowerCase())
+  return (observationsPlacesList.value || []).map((place) => place.name.trim().toLocaleLowerCase('fr'))
 })
 
-const mustBeUnique = (placeName) => !existingNames.value.includes(placeName.toLowerCase())
+// Firestore ajoute immédiatement le lieu à la liste locale avant de confirmer l'écriture.
+const mustBeUnique = name => observationLoader.value || !name ||
+  !existingNames.value.includes(name.trim().toLocaleLowerCase('fr'))
 
 const rules = {
   name: {
-    required: helpers.withMessage('Ce champs est obligatoire.', required),
-    mustBeUnique: helpers.withMessage(({$model}) => `Le lieux ${$model} existe déjà`, mustBeUnique)
+    required: helpers.withMessage('Le nom du lieu est obligatoire.', required),
+    mustBeUnique: helpers.withMessage('Ce lieu existe déjà.', mustBeUnique)
   },
 }
 
@@ -120,21 +122,26 @@ function closeModal(isActive) {
 }
 
 async function addPlace(isActive) {
+  if (observationLoader.value) return
+  place.value.name = place.value.name?.trim() ?? ''
   v$.value.$touch()
   if (!v$.value.$invalid) {
     observationLoader.value = true
     try {
-      const addedPlace = await addObservationPlace(place.value)
-      updateSnackbar({
+      const addedPlace = await addObservationPlace({...place.value})
+      if (currentUser.value?.uid !== place.value.user) return
+      if (!addedPlace.local) updateSnackbar({
         type: 'success',
         text: 'Votre lieu d\'observation a bien été ajouté.'
       })
       closeModal(isActive)
       emit('addPlace', addedPlace.id)
-    } catch (error) {
-      errorSnackbar()
+    } catch {
+      if (currentUser.value?.uid !== place.value.user) return
+      errorSnackbar("Le lieu n’a pas pu être enregistré. Réessayez.")
+    } finally {
+      observationLoader.value = false
     }
-    observationLoader.value = false
   }
 }
 

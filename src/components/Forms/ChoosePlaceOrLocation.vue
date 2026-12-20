@@ -46,7 +46,11 @@ import {helpers, required} from "@vuelidate/validators";
 import {useVuelidate} from "@vuelidate/core";
 import {useSnackbarStore} from "@/store/snackbar";
 const observationsPlacesStore = useObservationsPlacesStore()
-const {observationsPlacesList} = storeToRefs(observationsPlacesStore)
+const {activePlaces, observationsPlacesList: allPlaces} = storeToRefs(observationsPlacesStore)
+const observationsPlacesList = computed(() => {
+  if (props.creationAvailable) return activePlaces.value
+  return allPlaces.value?.filter(place => !place.archived || place.id === props.observation.existingLocation)
+})
 const {getPlaceById} = observationsPlacesStore
 const {errorSnackbar} = useSnackbarStore()
 
