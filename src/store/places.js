@@ -11,7 +11,7 @@ export const useObservationsPlacesStore = defineStore('places', () => {
   const { currentUser } = storeToRefs(userStore)
 
   const uid = computed(() => currentUser.value?.uid)
-  const { items: observationsPlacesList } = useUserCollection(uid, 'places')
+  const { items: observationsPlacesList, failed: loadFailed, retry } = useUserCollection(uid, 'places')
 
   function addObservationPlace(place) {
     return addPlaceRequest(place)
@@ -41,6 +41,8 @@ export const useObservationsPlacesStore = defineStore('places', () => {
     getPlaceByObservation,
     observationsPlacesList,
     activePlaces,
+    loadFailed,
+    retry,
     addObservationPlace,
     removePlace,
     getPlaceById
