@@ -8,7 +8,7 @@
         @submit.prevent="handleResetPassword"
         class="mt-3"
       >
-      <v-text-field
+        <v-text-field
           class="mt-3"
           v-model="user.password"
           :error-messages="v$.password.$errors.map(e => e.$message)"
@@ -55,12 +55,14 @@
 <script setup>
 import router from "@/router";
 import {computed, ref} from "vue";
+import {useUsersStore} from '@/store/users'
 import {auth} from '@/conf/firebase'
 import {verifyPasswordResetCode, confirmPasswordReset, signInWithEmailAndPassword} from "firebase/auth";
 import {useSnackbarStore} from "@/store/snackbar";
 import {useVuelidate} from "@vuelidate/core";
 import {helpers, minLength, required, sameAs} from "@vuelidate/validators";
 
+const users = useUsersStore()
 const mode = router.currentRoute.value.query.mode
 const actionCode = router.currentRoute.value.query.oobCode
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
@@ -105,6 +107,10 @@ async function handleResetPassword() {
   if (!v$.value.$invalid) {
     loader.value = true
     await confirmPasswordReset(auth, actionCode, user.value.password).then(async () => {
+      if (!await users.confirmGuestExit('Changer de compte')) {
+        updateSnackbar({type: 'success', text: 'Mot de passe réinitialisé. Vous restez en mode invité.'})
+        return
+      }
       await signInWithEmailAndPassword(auth, accountEmail.value, user.value.password).then(() => {
         updateSnackbar({
           type: 'success',

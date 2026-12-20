@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import {download} from '@/helpers/downloadCopy'
 import {computed, watch} from 'vue'
 import {useOnline} from '@vueuse/core'
 import {useObservationSync} from '@/store/observationSync'
@@ -102,14 +103,6 @@ function title(copy) {
   return 'Sortie' + when + ' · ' + (count ? count + (count === 1 ? ' oiseau' : ' oiseaux') : 'aucun oiseau')
 }
 
-function download(copy) {
-  const file = new Blob([JSON.stringify({...copy.data, id: copy.id}, null, 2)], {type: 'application/json'})
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = (copy.collection === 'places' ? 'lieu-' : 'sortie-') + copy.id + '.json'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-}
 </script>
 
 <style scoped>
