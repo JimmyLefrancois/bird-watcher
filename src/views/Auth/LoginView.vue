@@ -125,10 +125,12 @@ async function loginAsAnonymousUser() {
 }
 
 async function logUser() {
+  if (userLoader.value) return
   v$.value.$touch()
   if (!v$.value.$invalid) {
     userLoader.value = true
     try {
+      if (!await userStore.confirmGuestExit('Changer de compte')) return
       await loginWithEmail(user.value)
       updateSnackbar({
         type: 'success',
@@ -137,8 +139,9 @@ async function logUser() {
       await router.push({'name': 'accueil'})
     } catch (error) {
       errorSnackbar('Combinaison e-mail/mot de passe incorrecte')
+    } finally {
+      userLoader.value = false
     }
-    userLoader.value = false
   }
 }
 </script>

@@ -79,6 +79,7 @@
           </template>
         </v-list>
       </v-navigation-drawer>
+      <GuestExitDialog />
       <v-spacer />
 
       <v-row
@@ -117,6 +118,7 @@ import AnonymousInformations from "@/views/AnonymousInformations";
 import BaseSnackbar from "@/components/BaseSnackbar";
 import {useSnackbarStore} from "@/store/snackbar";
 import ReloadPWa from "@/components/ReloadPWa.vue";
+import GuestExitDialog from "@/components/Dialogs/GuestExitDialog.vue"
 import ObservationSync from "@/components/ObservationSync.vue"
 
 const geolocationStore = useGeolocationStore()
@@ -140,6 +142,8 @@ function changePermission(value) {
 
 async function logoutUser() {
   try {
+    drawer.value = false
+    if (!await userStore.confirmGuestExit('Me déconnecter')) return
     await logout()
     updateSnackbar({
       type: 'success',
