@@ -102,6 +102,7 @@
         Modifier
       </v-btn>
       <RemoveObservation
+        :observation="observationToShowItem"
         :observation-loader="observationLoader"
         mode="full"
         @remove-observation="deleteObservation(observationToShowItem)"
@@ -145,6 +146,7 @@ const sortedBirds = computed(() =>
 const showPlurial = (plurialLetter) => observedBirds.value.length > 1 ? plurialLetter : ''
 
 async function deleteObservation(observation) {
+  if (observationLoader.value) return
   observationLoader.value = true
   try {
     await removeObservation(observation)

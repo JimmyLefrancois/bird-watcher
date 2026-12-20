@@ -18,6 +18,7 @@
       </v-col>
       <v-col cols="2">
         <RemoveObservation
+          :observation="observation"
           :observation-loader="observationLoader"
           @remove-observation="deleteObservation(observation)"
           mode="condensed"
@@ -129,6 +130,7 @@ const props = defineProps({
 const birdsFromObservation = getBirdsFromObservation(props.observation)
 
 async function deleteObservation(observation) {
+  if (observationLoader.value) return
   observationLoader.value = true
   try {
     await removeObservation(observation)
