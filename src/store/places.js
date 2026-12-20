@@ -22,11 +22,9 @@ export const useObservationsPlacesStore = defineStore('places', () => {
   }
 
   function getPlaceByObservation(observation) {
-    if (observation.type === 1) {
-      const query = doc(db, 'places', observation.existingLocation)
-      return useFirestore(query, null)
-    }
-    return null
+    return observation.type === 1
+      ? observationsPlacesList.value?.find(place => place.id === observation.existingLocation)
+      : null
   }
 
   async function getPlaceById(id) {
@@ -37,17 +35,16 @@ export const useObservationsPlacesStore = defineStore('places', () => {
     }
   }
 
-  async function removePlace(place) {
-    try {
-      await removePlaceRequest(place)
-    } catch (error) {
-      console.log(error)
-    }
+  function removePlace(place) {
+    return removePlaceRequest(place)
   }
+
+  const activePlaces = computed(() => observationsPlacesList.value?.filter(place => !place.archived) ?? [])
 
   return {
     getPlaceByObservation,
     observationsPlacesList,
+    activePlaces,
     addObservationPlace,
     removePlace,
     getPlaceById

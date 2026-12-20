@@ -1,4 +1,4 @@
-import {addDoc, collection, deleteDoc, doc} from "firebase/firestore";
+import {addDoc, collection, updateDoc, doc} from "firebase/firestore";
 import {db} from "@/conf/firebase";
 
 export async function addPlaceRequest(place) {
@@ -6,5 +6,5 @@ export async function addPlaceRequest(place) {
 }
 
 export async function removePlaceRequest(place) {
-  await deleteDoc(doc(db, "places", place.id))
+  await updateDoc(doc(db, "places", place.id), {archived: true})
 }
