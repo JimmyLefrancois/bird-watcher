@@ -126,19 +126,18 @@
       grow
       mode="horizontal"
       height="50"
-      elevation="0"
     >
       <v-btn :to="{ name: 'accueil' }">
         <v-icon icon="mdi-home-outline" />
-        Accueil
+        <span class="nav-label">Accueil</span>
       </v-btn>
       <v-btn :to="{ name: 'nouvelle-observation' }">
         <v-icon icon="mdi-counter" />
-        {{ activeTrip ? 'Comptage' : 'Sortie' }}
+        <span class="nav-label">{{ activeTrip ? 'Comptage' : 'Sortie' }}</span>
       </v-btn>
       <v-btn :to="{ name: 'mes-observations' }">
         <v-icon icon="mdi-book-open-page-variant-outline" />
-        Carnet
+        <span class="nav-label">Carnet</span>
       </v-btn>
     </v-bottom-navigation>
   </v-app>
