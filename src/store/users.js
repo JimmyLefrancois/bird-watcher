@@ -26,12 +26,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function logout() {
-    try {
-      await signOut(auth)
-      currentUser.value = null
-    } catch (error) {
-      console.log(error)
-    }
+    await signOut(auth)
   }
 
   async function resetPassword(email) {

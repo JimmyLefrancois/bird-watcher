@@ -98,10 +98,10 @@ if (currentUser.value) {
 }
 
 const existingNames = computed(() => {
-  return observationsPlacesList.value.map((place) => place.name.toLowerCase())
+  return (observationsPlacesList.value || []).map((place) => place.name.toLowerCase())
 })
 
-const mustBeUnique = (placeName) => !existingNames.value.includes(placeName.toLowerCase())
+const mustBeUnique = (placeName) => !placeName || !existingNames.value.includes(placeName.toLowerCase())
 
 const rules = {
   name: {

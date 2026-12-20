@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import {ref, watch} from 'vue';
+import {ref} from 'vue';
 import {format} from 'date-fns'
 import {useObservationsStore} from "@/store/observations";
 import {useUsersStore} from "@/store/users";
@@ -46,6 +46,7 @@ const validationScope = 'observationScope'
 
 const observation = ref({
   id: null,
+  user: currentUser.value.uid,
   startDate: format(new Date(), "yyyy-MM-dd'T'HH:mm"),
   endDate: null,
   location: null,
@@ -57,10 +58,6 @@ const observation = ref({
 })
 
 const rules = {}
-
-if (currentUser.value) {
-  observation.value.user = currentUser.value.uid
-}
 
 const v$ = useVuelidate(rules, observation, { $scope: validationScope })
 
@@ -79,12 +76,4 @@ const submitObservation = async () => {
   }
 }
 
-watch(
-  () => currentUser.value,
-  (value) => {
-    observation.value.user = value.uid
-  }
-)
-
 </script>
-
