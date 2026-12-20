@@ -11,6 +11,9 @@
         <v-text-field
           class="mt-3"
           v-model="user.password"
+          autocomplete="new-password"
+          hint="13 caractères minimum"
+          persistent-hint
           :error-messages="v$.password.$errors.map(e => e.$message)"
           prepend-inner-icon="mdi-lock-outline"
           :required="true"
@@ -25,6 +28,7 @@
         <v-text-field
           class="mt-3"
           v-model="user.confirmPassword"
+          autocomplete="new-password"
           :error-messages="v$.confirmPassword.$errors.map(e => e.$message)"
           prepend-inner-icon="mdi-lock-outline"
           :required="true"
