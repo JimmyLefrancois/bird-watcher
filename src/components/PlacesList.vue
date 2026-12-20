@@ -54,7 +54,7 @@ const observationPlaceStore = useObservationsPlacesStore()
 const { removePlace } = observationPlaceStore
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
 const observationsPlacesStore = useObservationsPlacesStore()
-const { observationsPlacesList } = storeToRefs(observationsPlacesStore)
+const { activePlaces: observationsPlacesList } = storeToRefs(observationsPlacesStore)
 const placeLoader = ref(false)
 
 const headers = [
@@ -68,7 +68,7 @@ async function tryToRemovePlace(place) {
     await removePlace(place)
     updateSnackbar({
       type: 'success',
-      text: 'Le lieu a bien été supprimé.'
+      text: 'Le lieu a bien été archivé.'
     })
   } catch (error) {
     errorSnackbar()

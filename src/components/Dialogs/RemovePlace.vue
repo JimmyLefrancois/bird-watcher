@@ -3,7 +3,7 @@
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
-        icon="mdi-delete"
+        icon="mdi-archive-outline"
         color="red"
         variant="text"
         density="compact"
@@ -11,9 +11,9 @@
     </template>
 
     <template #default="{ isActive }">
-      <v-card title="Supprimer ce lieu">
+      <v-card title="Archiver ce lieu">
         <v-card-text>
-          Souhaitez-vous vraiment supprimer ce lieu ?
+          Retirer ce lieu des prochains choix ? Son nom restera visible dans les sorties existantes.
         </v-card-text>
 
         <v-card-actions>
@@ -32,7 +32,7 @@
             prepend-icon="mdi-check"
             @click="removePlace(isActive)"
           >
-            Supprimer
+            Archiver
           </v-btn>
         </v-card-actions>
       </v-card>

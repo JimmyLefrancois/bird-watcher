@@ -3,7 +3,7 @@
     :icon="observationLocationName.icon"
     v-if="displayIcon"
   />
-  {{ observationLocationName.name }}
+  {{ observationLocationName.name || (observation.type === 1 ? 'Affût indisponible' : 'Lieu non renseigné') }}
 </template>
 
 <script setup>

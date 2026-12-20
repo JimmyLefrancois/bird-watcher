@@ -35,9 +35,12 @@ export const useObservationsPlacesStore = defineStore('places', () => {
     return removePlaceRequest(place)
   }
 
+  const activePlaces = computed(() => observationsPlacesList.value?.filter(place => !place.archived) ?? [])
+
   return {
     getPlaceByObservation,
     observationsPlacesList,
+    activePlaces,
     addObservationPlace,
     removePlace,
     getPlaceById
