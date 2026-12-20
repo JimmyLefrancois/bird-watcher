@@ -2,7 +2,7 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {createPinia, setActivePinia} from 'pinia'
 import {useUsersStore} from '@/store/users'
 import {useObservationSync} from '@/store/observationSync'
-import {getDocFromCache, onSnapshot, setDoc, updateDoc} from 'firebase/firestore'
+import {getDocFromCache, onSnapshot, setDoc, updateDoc, waitForPendingWrites} from 'firebase/firestore'
 import {
   addObservationRequest, endObservationRequest, updateBirdsListFromCurrentObservationRequest
 } from '@/conf/requests/observations'
@@ -11,7 +11,7 @@ vi.mock('@/conf/firebase', () => ({db: {}}))
 vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   doc: (_, collection, id) => ({id: id ?? 'sortie'}),
-  getDocFromCache: vi.fn(), onSnapshot: vi.fn(), setDoc: vi.fn(), updateDoc: vi.fn()
+  getDocFromCache: vi.fn(), onSnapshot: vi.fn(), setDoc: vi.fn(), updateDoc: vi.fn(), waitForPendingWrites: vi.fn()
 }))
 
 const draft = {user: 'alice', startDate: '2025-02-02T10:00', endDate: null, observedBirds: []}
@@ -39,8 +39,9 @@ beforeEach(() => {
     listener = {target, next, error, stop: vi.fn()}
     return listener.stop
   })
-  setDoc.mockReturnValue(new Promise(() => {}))
-  updateDoc.mockReturnValue(new Promise(() => {}))
+  setDoc.mockResolvedValue()
+  updateDoc.mockResolvedValue()
+  waitForPendingWrites.mockResolvedValue()
 })
 afterEach(() => {
   sync.$dispose()
@@ -65,6 +66,7 @@ it('attend une confirmation serveur après rechargement sans renvoyer les écrit
   expect(Object.keys(storage)).toHaveLength(1)
   navigator.onLine = true
   users.currentUser = {uid: 'alice'}
+  await Promise.resolve()
   expect(listener.target.id).toBe(target.id)
   expect(sync.copies.get(target.id).data).toEqual(archived)
   listener.next(snapshot(archived, {fromCache: true}))
@@ -128,4 +130,49 @@ it('annule une écriture si le compte change pendant la lecture du cache', async
   await expect(pending).rejects.toThrow()
   expect(updateDoc).not.toHaveBeenCalled()
   expect(Object.keys(storage)).toHaveLength(0)
+})
+
+it('ne lit pas le document avant la confirmation de la dernière écriture', async () => {
+  let accept
+  setDoc.mockReturnValueOnce(new Promise(resolve => { accept = resolve }))
+  const target = await addObservationRequest(draft)
+  expect(onSnapshot).not.toHaveBeenCalled()
+  accept()
+  await Promise.resolve()
+  expect(onSnapshot).toHaveBeenCalledOnce()
+  listener.next(snapshot(draft))
+  expect(sync.copies.has(target.id)).toBe(false)
+})
+
+it('attend la file persistante après redémarrage, même avec une ancienne copie', async () => {
+  const target = await trip()
+  users.currentUser = null
+  const key = Object.keys(storage)[0]
+  const old = JSON.parse(storage[key])
+  delete old.collection
+  storage[key] = JSON.stringify(old)
+  let accept
+  waitForPendingWrites.mockReturnValueOnce(new Promise(resolve => { accept = resolve }))
+  onSnapshot.mockClear()
+  users.currentUser = {uid: 'alice'}
+  expect(onSnapshot).not.toHaveBeenCalled()
+  accept()
+  await Promise.resolve()
+  listener.next(snapshot(archived))
+  expect(sync.copies.has(target.id)).toBe(false)
+  expect(Object.keys(storage)).toHaveLength(0)
+})
+
+it('revérifie une lecture refusée sans réécrire et sans perdre la copie', async () => {
+  const target = await trip()
+  listener.error({code: 'permission-denied'})
+  const saved = sync.copies.get(target.id)
+  expect(saved.reason).toBe('read')
+  sync.recheck(saved)
+  await Promise.resolve()
+  listener.next(snapshot(archived))
+  expect(sync.confirmed).toBe(true)
+  expect(Object.keys(storage)).toHaveLength(0)
+  expect(setDoc).toHaveBeenCalledTimes(1)
+  expect(updateDoc).toHaveBeenCalledTimes(2)
 })
