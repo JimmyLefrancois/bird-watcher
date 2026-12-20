@@ -12,6 +12,7 @@
         item-title="name"
         no-data-text="Aucun lieu enregistré."
         label="Lieu d'observation"
+        aria-label="Lieu d'observation"
         @blur="v$.existingLocation.$touch()"
         @update:model-value="updateExistingLocation"
       />
@@ -79,9 +80,9 @@ const emits = defineEmits(['updateExistingLocation', 'updateLocation'])
 const rules = computed(() => {
   const tempsRules = {}
   if (props.observation.type === 1) {
-    tempsRules.existingLocation = {required: helpers.withMessage('Ce champs est obligatoire.', required)}
+    tempsRules.existingLocation = {required: helpers.withMessage('Ce champ est obligatoire.', required)}
   } else if (props.observation.type === 2) {
-    tempsRules.location = {required: helpers.withMessage('Ce champs est obligatoire.', required)}
+    tempsRules.location = {required: helpers.withMessage('Ce champ est obligatoire.', required)}
   }
 
   return tempsRules

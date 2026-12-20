@@ -1,17 +1,33 @@
 <template>
+  <p
+    id="sortie-label"
+    class="font-weight-medium"
+  >
+    Choisissez un type de sortie
+  </p>
+  <p
+    id="sortie-help"
+    class="text-body-2 mb-2"
+  >
+    Affût pour un lieu enregistré, promenade pour saisir un lieu librement.
+  </p>
   <v-btn-toggle
+    role="group"
+    aria-labelledby="sortie-label"
+    aria-describedby="sortie-help sortie-error"
+    :aria-invalid="v$.type.$error"
     elevation="1"
     style="width: 100%"
     class="mb-3"
     color="themeLightgreenColor"
     :divided="true"
     mandatory
-    :error-messages="v$.type.$errors.map(e => e.$message)"
-    @blur="v$.type.$touch()"
     @update:model-value="setType"
     v-model="type"
   >
     <v-btn
+      ref="first"
+      :aria-pressed="type === 1"
       :value="1"
       width="50%"
     >
@@ -21,6 +37,7 @@
       <span>Affût</span>
     </v-btn>
     <v-btn
+      :aria-pressed="type === 2"
       :value="2"
       width="50%"
     >
@@ -30,6 +47,13 @@
       <span>Promenade</span>
     </v-btn>
   </v-btn-toggle>
+  <p
+    id="sortie-error"
+    role="alert"
+    class="text-error"
+  >
+    {{ v$.type.$errors[0]?.$message }}
+  </p>
 </template>
 <script setup>
 import {ref} from "vue";
@@ -49,6 +73,8 @@ const props = defineProps({
   }
 })
 
+const first = ref(null)
+defineExpose({focus: () => first.value?.$el.focus()})
 const type = ref(null)
 
 if (props.observation) {
@@ -56,12 +82,12 @@ if (props.observation) {
 }
 
 const rules = {
-  type: {required: helpers.withMessage('Ce champs est obligatoire.', required)}
+  type: {required: helpers.withMessage('Ce champ est obligatoire. Choisissez Affût ou Promenade.', required)}
 }
 
 const v$ = useVuelidate(rules, {type}, { $scope: props.scope })
 
-function setType() {
-  emits('setTypeSortie', type)
+function setType(value) {
+  emits('setTypeSortie', value)
 }
 </script>
