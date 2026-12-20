@@ -37,8 +37,9 @@ export const useObservationsStore = defineStore('observations', () => {
   }))
 
   async function addObservation(observation) {
+    const owner = observation.user
     const data = await addObservationRequest(observation)
-    currentObservation.value = data.id
+    if (currentUser.value?.uid === owner) currentObservation.value = data.id
   }
 
   async function updateBirdsListFromCurrentObservation(observation) {
