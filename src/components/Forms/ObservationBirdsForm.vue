@@ -231,7 +231,7 @@ watch(
 .finish { display: grid; grid-template-columns: minmax(0, 1fr) 48px; margin-top: 8px; }
 .add-species {
   position: fixed;
-  inset: auto 0 calc(64px + env(safe-area-inset-bottom));
+  inset: auto 0 var(--nav-height);
   max-width: 640px;
   margin: auto;
   padding: 10px 14px;
@@ -239,5 +239,5 @@ watch(
   border-top: 1px solid #dce1d7;
   z-index: 4;
 }
-.counting { margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
+.counting { margin-bottom: calc(var(--nav-height) + 16px); }
 </style>
