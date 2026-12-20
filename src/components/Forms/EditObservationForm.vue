@@ -3,18 +3,28 @@
     @submit.prevent="updateObservation"
     v-if="currentObservationToHandle"
     class="mt-4"
+    :inert="pending"
   >
-    <v-btn
-      @click="updateObservation"
-      :loading="observationLoader"
-      :disabled="observationLoader"
-      prepend-icon="mdi-check"
-      color="themeLightgreenColor"
-      elevation="2"
-      :block="true"
-      text="Modifier la sortie"
-      class="mb-3"
-    />
+    <div class="save-bar">
+      <p
+        v-if="status"
+        role="status"
+        class="text-body-2 mb-1"
+      >
+        {{ status }}
+      </p>
+      <v-btn
+        type="submit"
+        :loading="pending"
+        :disabled="pending || !online"
+        color="themeDarkGreenColor"
+        class="text-none"
+        block
+        height="44"
+      >
+        Enregistrer les modifications
+      </v-btn>
+    </div>
     <TypeSortie
       :scope="validationScope"
       :observation="currentObservationToHandle"
@@ -155,13 +165,23 @@ import TypeSortie from "@/components/Forms/TypeSortie.vue";
 import ChoosePlaceOrLocation from "@/components/Forms/ChoosePlaceOrLocation.vue";
 import BirdInformations from "@/components/BirdInformations.vue";
 
+import {getCurrentInstance, onScopeDispose} from 'vue'
+import {onBeforeRouteLeave, onBeforeRouteUpdate} from 'vue-router'
+import {useEditProtection} from '@/composables/useEditProtection'
+
 const observationStore = useObservationsStore()
 const { editObservation, getBirdInformationById } = observationStore
-const {updateSnackbar, errorSnackbar} = useSnackbarStore()
+const {updateSnackbar} = useSnackbarStore()
 const { currentObservationToHandle, birdsFromCurrentObservation } = storeToRefs(observationStore)
 const birdToRemoveIndex = ref(null)
 const displayBirdRemoveDialog = ref(false)
-const observationLoader = ref(false)
+const {pending, online, status, submit, canLeave} = useEditProtection(currentObservationToHandle, editObservation)
+let active = true
+if (getCurrentInstance()) {
+  onScopeDispose(() => { active = false })
+  onBeforeRouteLeave(canLeave)
+  onBeforeRouteUpdate((to, from) => to.params.observation === from.params.observation || canLeave())
+}
 const validationScope = 'observationScope'
 const expanded = ref([])
 
@@ -186,21 +206,11 @@ let v$ = useVuelidate(rules, currentObservationToHandle, { $scope: validationSco
 async function updateObservation()
 {
   v$.value.$touch()
-  if (!v$.value.$invalid) {
-    observationLoader.value = true
-    try {
-      await editObservation()
-      updateSnackbar({
-        type: 'success',
-        text: 'Votre observation a bien été modifiée.'
-      })
-      await router.push({ name: 'observation', params: { observation: router.currentRoute.value.params.observation } })
-    } catch (error) {
-      console.log(error)
-      errorSnackbar()
-    }
-    observationLoader.value = false
-  }
+  if (v$.value.$invalid) return
+  const id = currentObservationToHandle.value.id
+  if (!await submit() || !active) return
+  updateSnackbar({type: 'success', text: 'Modifications enregistrées.'})
+  await router.push({name: 'observation', params: {observation: id}})
 }
 
 function removeBirdFormList() {
@@ -227,5 +237,16 @@ watch(
 <style>
 .v-data-table-footer {
   display: none !important;
+}
+</style>
+
+<style scoped>
+.save-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 3;
+  padding: 8px 0;
+  background: white;
+  text-align: center;
 }
 </style>

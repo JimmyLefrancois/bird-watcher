@@ -139,6 +139,11 @@ function changePermission(value) {
 }
 
 async function logoutUser() {
+  // Laisser le formulaire confirmer le départ avant de perdre la session.
+  if (router.currentRoute.value.name === 'modifier-mon-observation') {
+    drawer.value = false
+    if (await router.push({name: 'accueil'})) return
+  }
   try {
     await logout()
     updateSnackbar({
