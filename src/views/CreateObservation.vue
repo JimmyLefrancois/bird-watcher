@@ -1,4 +1,5 @@
 <template>
+  <ObservationSync v-if="!currentObservationListItem" />
   <ObservationBirdsForm
     v-if="currentObservationListItem"
     :key="currentObservation"
@@ -25,6 +26,7 @@
 </template>
 
 <script setup>
+import ObservationSync from '@/components/ObservationSync.vue'
 import ObservationForm from "@/components/Forms/ObservationForm.vue"
 import ObservationBirdsForm from "@/components/Forms/ObservationBirdsForm.vue"
 import { useObservationsStore } from "@/store/observations"

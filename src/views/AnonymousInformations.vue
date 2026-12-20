@@ -4,19 +4,16 @@
     :fullscreen="true"
   >
     <template #activator="{ props }">
-      <v-alert
-        class="mt-2"
-        variant="tonal"
+      <v-btn
+        v-bind="props"
+        variant="text"
+        prepend-icon="mdi-incognito"
+        append-icon="mdi-information-outline"
+        class="text-none"
+        height="44"
       >
-        Vous êtes connecté en tant qu'invité.<br>
-        <p
-          v-bind="props"
-          class="text-decoration-underline"
-          style="cursor: pointer"
-        >
-          En savoir +
-        </p>
-      </v-alert>
+        Mode invité
+      </v-btn>
     </template>
     <template #default="{ isActive }">
       <v-card>
