@@ -9,6 +9,7 @@ import CreatePlaceForm from '@/components/Forms/CreatePlaceForm.vue'
 import PlacesList from '@/components/PlacesList.vue'
 import ShowObservation from '@/views/ShowObservation.vue'
 import router from '@/router'
+import * as placeRequests from '@/conf/requests/places'
 import { addDoc, deleteDoc, updateDoc } from 'firebase/firestore'
 
 vi.mock('@/router', () => ({
@@ -116,9 +117,11 @@ describe('Écritures des sorties et des lieux', () => {
     ['lieu', PlacesList, 'tryToRemovePlace']
   ])('ne confirme pas une suppression refusée (%s)', async (type, component, action) => {
     const form = setupForm(component)
-    deleteDoc.mockRejectedValueOnce(new Error('permission-denied'))
+    const remove = type === 'lieu' ? vi.spyOn(placeRequests, 'removePlaceRequest') : deleteDoc
+    remove.mockRejectedValueOnce(new Error('permission-denied'))
     await form[action]({ id: 'A' })
-    expect(deleteDoc).toHaveBeenCalledOnce()
+    expect(remove).toHaveBeenCalledOnce()
+    if (type === 'lieu') remove.mockRestore()
     expect(snackbar.type).toBe('error')
     expect(router.push).not.toHaveBeenCalled()
   })
