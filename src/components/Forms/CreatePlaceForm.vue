@@ -55,7 +55,6 @@
               class="mt-3"
               :loading="observationLoader"
               :disabled="observationLoader"
-              @click="addPlace(isActive)"
             >
               Ajouter le lieu d'observation
             </v-btn>
@@ -120,6 +119,7 @@ function closeModal(isActive) {
 }
 
 async function addPlace(isActive) {
+  if (observationLoader.value) return
   v$.value.$touch()
   if (!v$.value.$invalid) {
     observationLoader.value = true
@@ -131,10 +131,11 @@ async function addPlace(isActive) {
       })
       closeModal(isActive)
       emit('addPlace', addedPlace.id)
-    } catch (error) {
-      errorSnackbar()
+    } catch {
+      errorSnackbar("Le lieu n’a pas pu être enregistré. Réessayez.")
+    } finally {
+      observationLoader.value = false
     }
-    observationLoader.value = false
   }
 }
 

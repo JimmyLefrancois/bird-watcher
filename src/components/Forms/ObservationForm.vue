@@ -65,16 +65,17 @@ if (currentUser.value) {
 const v$ = useVuelidate(rules, observation, { $scope: validationScope })
 
 const submitObservation = async () => {
+  if (observationLoader.value) return
   v$.value.$touch()
   if (!v$.value.$invalid) {
     observationLoader.value = true
     try {
       await addObservation(observation.value)
+    } catch {
+      errorSnackbar("La sortie n’a pas pu être créée. Réessayez.")
+    } finally {
       observationLoader.value = false
-    } catch (error) {
-      errorSnackbar()
     }
-    observationLoader.value = false
   }
 }
 
