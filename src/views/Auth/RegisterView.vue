@@ -38,7 +38,7 @@
           size="large"
           color="#9DA65D"
           elevation="3"
-          @click="registerUser"
+          type="submit"
         >
           Créer mon compte
         </v-btn>
@@ -88,24 +88,32 @@ const rules = {
 const v$ = useVuelidate(rules, user.value)
 
 async function registerUser() {
+  if (userLoader.value) return
   v$.value.$touch()
-  if (!v$.value.$invalid) {
-    userLoader.value = true
-    try {
-      if (currentUser.value && currentUser.value.isAnonymous) {
-        await linkAnonymousAccountToCreatedAccount(user.value)
-      } else {
-        await createAccount(user.value)
-      }
-      updateSnackbar({
-        type: 'success',
-        text: 'Votre compte a bien été créé et vous êtes désormais connecté.'
-      })
-      await router.push({name: 'accueil'})
-    } catch (error) {
-      errorSnackbar()
+  if (v$.value.$invalid) return
+
+  userLoader.value = true
+  try {
+    if (currentUser.value?.isAnonymous) {
+      await linkAnonymousAccountToCreatedAccount(user.value)
+    } else {
+      await createAccount(user.value)
     }
+  } catch (error) {
+    if (error.code === 'auth/email-already-in-use' || error.code === 'auth/credential-already-in-use') {
+      errorSnackbar("Cette adresse est déjà utilisée. Réessayez avec une autre adresse.")
+    } else {
+      errorSnackbar("Impossible de confirmer la création du compte. Réessayez sans vous déconnecter.")
+    }
+    return
+  } finally {
     userLoader.value = false
   }
+
+  updateSnackbar({
+    type: 'success',
+    text: 'Votre compte a bien été créé et vous êtes désormais connecté.'
+  })
+  await router.push({name: 'accueil'})
 }
 </script>
