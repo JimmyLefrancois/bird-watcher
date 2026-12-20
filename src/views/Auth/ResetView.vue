@@ -9,7 +9,7 @@
       rounded
     >
       <v-banner-text>
-        Un e-mail vient de vous être envoyé afin de réinitialiser votre mot de passe.
+        Si un compte correspond à cette adresse, vous recevrez un lien de réinitialisation.
       </v-banner-text>
     </v-banner>
     <v-btn
@@ -30,7 +30,7 @@
     </v-card-title>
     <v-card-text>
       <v-form
-        @submit.prevent="resetPassword"
+        @submit.prevent="reset"
         class="mt-3"
       >
         <v-text-field
@@ -49,7 +49,7 @@
           size="large"
           color="#9DA65D"
           elevation="3"
-          @click="reset"
+          type="submit"
           class="mt-3"
         >
           Réinitialiser mon mot de passe
@@ -79,7 +79,7 @@ const { resetPassword } = useUsersStore()
 const user = ref({email: null})
 const userLoader = ref(false)
 const emailHasBeenSent = ref(false)
-const {updateSnackbar, errorSnackbar} = useSnackbarStore()
+const {errorSnackbar} = useSnackbarStore()
 
 const rules = {
   email: {
@@ -88,20 +88,17 @@ const rules = {
   }
 }
 
-function reset() {
+async function reset() {
+  if (userLoader.value) return
   v$.value.$touch()
-  if (!v$.value.$invalid) {
-    try {
-      userLoader.value = true
-      resetPassword(user.value.email)
-      updateSnackbar({
-        type: 'success',
-        text: 'Un e-mail vous a été envoyé pour réinitialiser votre mot de passe.'
-      })
-      emailHasBeenSent.value = true
-    } catch (error) {
-      errorSnackbar()
-    }
+  if (v$.value.$invalid) return
+  userLoader.value = true
+  try {
+    await resetPassword(user.value.email)
+    emailHasBeenSent.value = true
+  } catch {
+    errorSnackbar('Envoi impossible. Vérifiez le réseau et réessayez.')
+  } finally {
     userLoader.value = false
   }
 }
