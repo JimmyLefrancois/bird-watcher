@@ -43,7 +43,7 @@
     >
       <v-card title="Retirer une espèce">
         <v-card-text>
-          Souhaitez-vous retirer cette espèce de vos observation ?
+          Souhaitez-vous retirer cette espèce de votre observation ?
         </v-card-text>
 
         <v-card-actions>
@@ -192,7 +192,7 @@ const expanded = ref([])
 const rules = {
   observedBirds: {
     minLength: helpers.withMessage('Au moins un oiseau doit être dans la liste.', minLength(1)),
-    required: helpers.withMessage('Ce champs est obligatoire.', required)
+    required: helpers.withMessage('Ce champ est obligatoire.', required)
   },
   startDate: { valid: helpers.withMessage('Indiquez la date de début.', validDate) },
   endDate: {

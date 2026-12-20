@@ -35,9 +35,12 @@
       >
         <v-text-field
           v-model="user.email"
+          type="email"
+          autocomplete="email"
           :error-messages="v$.email.$errors.map(e => e.$message)"
           required
           label="Adresse e-mail"
+          aria-label="Adresse e-mail"
           prepend-inner-icon="mdi-email-outline"
           hide-details="auto"
           @blur="v$.email.$touch()"
@@ -84,7 +87,7 @@ const {updateSnackbar, errorSnackbar} = useSnackbarStore()
 const rules = {
   email: {
     required: helpers.withMessage('Le champ adresse e-mail est obligatoire.', required),
-    email: helpers.withMessage('Le format de votre adresse e-mail incorrect.', email)
+    email: helpers.withMessage('Le format de votre adresse e-mail est incorrect.', email)
   }
 }
 

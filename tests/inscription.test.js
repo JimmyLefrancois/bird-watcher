@@ -137,4 +137,10 @@ describe('Création de compte', () => {
     expect(snackbar.type).toBe('success')
     expect(router.push).toHaveBeenCalledExactlyOnceWith({ name: 'accueil' })
   })
+
+  it.each([[12, true], [13, false]])('valide la limite de %i caractères', (length, invalid) => {
+    const form = setupForm()
+    form.user.value.password = 'a'.repeat(length)
+    expect(form.v$.value.password.$invalid).toBe(invalid)
+  })
 })

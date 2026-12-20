@@ -10,6 +10,8 @@
       >
         <v-text-field
           v-model="user.email"
+          type="email"
+          autocomplete="email"
           :error-messages="v$.email.$errors.map(e => e.$message)"
           required
           label="Adresse e-mail"
@@ -20,6 +22,9 @@
         <v-text-field
           class="mt-3"
           v-model="user.password"
+          autocomplete="new-password"
+          hint="13 caractères minimum"
+          persistent-hint
           :error-messages="v$.password.$errors.map(e => e.$message)"
           prepend-inner-icon="mdi-lock-outline"
           :required="true"
@@ -77,7 +82,7 @@ const user = ref({email: null, password: null})
 const rules = {
   email: {
     required: helpers.withMessage('Le champ adresse e-mail est obligatoire.', required),
-    email: helpers.withMessage('Le format de votre adresse e-mail incorrect.', email)
+    email: helpers.withMessage('Le format de votre adresse e-mail est incorrect.', email)
   },
   password: {
     required: helpers.withMessage('Le champ mot de passe est obligatoire.', required),
