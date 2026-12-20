@@ -1,0 +1,11 @@
+{
+  "name": "plumes-regles",
+  "private": true,
+  "scripts": {
+    "test": "node --test isolation.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.12.0"
+  }
+}
