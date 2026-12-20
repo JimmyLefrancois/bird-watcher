@@ -163,7 +163,8 @@ async function deleteObservation(observation) {
 
 </script>
 
-<style>
+<style scoped>
+.v-card-text { overflow-wrap: anywhere; }
 p {
   font-size: 14px;
   margin-bottom: 10px;

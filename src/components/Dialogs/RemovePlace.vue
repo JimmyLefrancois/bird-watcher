@@ -6,7 +6,7 @@
         icon="mdi-archive-outline"
         color="red"
         variant="text"
-        density="compact"
+        size="44"
       />
     </template>
 

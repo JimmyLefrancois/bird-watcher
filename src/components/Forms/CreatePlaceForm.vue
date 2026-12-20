@@ -18,7 +18,7 @@
         :disabled="observationLoader"
         :loading="observationLoader"
         class="mt-3"
-        text="Ajouter un lieu d'observation"
+        text="Ajouter un lieu"
       />
     </template>
 
@@ -57,7 +57,7 @@
               :loading="observationLoader"
               :disabled="observationLoader"
             >
-              Ajouter le lieu d'observation
+              Ajouter le lieu
             </v-btn>
           </v-form>
         </v-card-text>
