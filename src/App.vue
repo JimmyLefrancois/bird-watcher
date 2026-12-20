@@ -70,7 +70,7 @@
             <v-list-item>
               <v-switch
                 color="primary"
-                v-model="geolocationUsed"
+                :model-value="isUsingGeolocation"
                 label="Géolocalisation"
                 hide-details
                 @update:model-value="changePermission"
@@ -120,7 +120,6 @@ import ReloadPWa from "@/components/ReloadPWa.vue";
 const geolocationStore = useGeolocationStore()
 const { isUsingGeolocation } = storeToRefs(geolocationStore)
 const { watchPosition, stopWatching } = geolocationStore
-const geolocationUsed = isUsingGeolocation
 
 const userStore = useUsersStore()
 const {currentUser, userKey} = storeToRefs(userStore)
