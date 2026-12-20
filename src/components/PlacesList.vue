@@ -12,6 +12,7 @@
       <v-data-table
         v-if="observationsPlacesList?.length > 0"
         :items="observationsPlacesList"
+        :items-per-page="-1"
         item-value="id"
         item-key="name"
         :headers="headers"
