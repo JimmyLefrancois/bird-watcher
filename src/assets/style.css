@@ -15,7 +15,7 @@
 
 /* Carnet de terrain */
 .v-application.field-book {
-  background: #f3f4ec;
+  background: #f3f4ec url('/background.jpg') repeat;
   color: #202e24;
 }
 .field-book .field-layout > .v-col-md-6 { max-width: 640px; flex-basis: 100%; }
