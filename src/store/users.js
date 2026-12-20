@@ -16,12 +16,14 @@ export const useUsersStore = defineStore('users', () => {
   const currentUser = ref(null)
   const userKey = ref(null)
 
+  function setCurrentUser(user) {
+    currentUser.value = user
+    userKey.value = user.uid + user.isAnonymous
+  }
+
   function fetchUser() {
-    auth.onAuthStateChanged(async user => {
-      if (user) {
-        currentUser.value = user
-        userKey.value = currentUser.value.uid + currentUser.value.isAnonymous
-      }
+    auth.onAuthStateChanged(user => {
+      if (user) setCurrentUser(user)
     })
   }
 
@@ -56,13 +58,9 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function createAccount(user) {
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, user.email, user.password)
-      currentUser.value = userCredential.user
-      userKey.value = userCredential.user.uid + userCredential.user.isAnonymous
-    } catch (error) {
-      console.log(error)
-    }
+    if (auth.currentUser?.isAnonymous) throw new Error('Une session invitée est déjà active.')
+    const result = await createUserWithEmailAndPassword(auth, user.email, user.password)
+    setCurrentUser(result.user)
   }
 
   async function removeAccount() {
@@ -71,14 +69,18 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function linkAnonymousAccountToCreatedAccount(user) {
-    const credential = EmailAuthProvider.credential(user.email, user.password)
-    try {
-      const userCredential = await linkWithCredential(auth.currentUser, credential)
-      currentUser.value = userCredential.user
-      userKey.value = userCredential.user.uid + userCredential.user.isAnonymous
-    } catch (error) {
-      console.log(error)
+    const guest = auth.currentUser
+    const guestId = currentUser.value?.uid
+    if (!guest?.isAnonymous || guest.uid !== guestId) {
+      throw new Error('La session invitée a changé.')
     }
+
+    const credential = EmailAuthProvider.credential(user.email, user.password)
+    const result = await linkWithCredential(guest, credential)
+    if (result.user.uid !== guestId || result.user.isAnonymous || auth.currentUser?.uid !== guestId) {
+      throw new Error('La liaison du compte invité n’a pas été confirmée.')
+    }
+    setCurrentUser(result.user)
   }
 
   return {
