@@ -49,7 +49,9 @@
         Oiseau{{ showPlurial('x') }} observé{{ showPlurial('s') }} ({{ observedBirds.length }}
         espèce{{ showPlurial('s') }})
         <v-btn
-          :icon="displayDetails ? 'mdi-eye' : 'mdi-eye-off'"
+          :icon="expand ? 'mdi-eye-off' : 'mdi-eye'"
+          :aria-expanded="expand"
+          :aria-label="expand ? 'Masquer les détails' : 'Afficher les détails'"
           variant="text"
           :ripple="false"
           @click="expand = !expand"
@@ -135,7 +137,6 @@ const observationLoader = ref(false)
 const observationStore = useObservationsStore()
 const {removeObservation, getBirdsFromObservation, getBirdInformationById} = observationStore
 const {observationToShowItem} = storeToRefs(observationStore)
-const displayDetails = ref(true)
 const expand = ref(false)
 
 const observedBirds = computed(() => {
