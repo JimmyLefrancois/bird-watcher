@@ -16,6 +16,6 @@ La barre du bas donne accès à l’accueil, à la sortie et au carnet. La sorti
 
 ## Vérification avant publication
 
-Avec un compte fictif, compter deux mésanges et un merle. Annoter la première mésange et ajouter un commentaire à la sortie. Annuler une première tentative de retrait, puis confirmer le retrait de la seconde mésange. Vérifier le total et la conservation des annotations. Tester la recherche et la reprise hors ligne.
+Avec un compte fictif, compter deux mésanges et un merle. Annoter la première mésange et ajouter un commentaire à la sortie. Annuler une première tentative de retrait, puis confirmer le retrait de la seconde mésange. Vérifier le total et la conservation des annotations. Tester la recherche et la reprise hors ligne. Après une première ouverture en ligne, vérifier en mode avion que le motif végétal reste visible autour des cartes et que le fond des cartes reste blanc.
 
 Finaliser et filtrer le carnet. Vérifier les deux niveaux de détail, modifier un individu, essayer de quitter sans enregistrer et vérifier la protection du brouillon. Changer de compte et vérifier que les données du premier n’apparaissent plus.
