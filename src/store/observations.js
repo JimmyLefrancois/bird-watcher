@@ -59,12 +59,8 @@ export const useObservationsStore = defineStore('observations', () => {
   }
 
   async function addCommentaireToObservation(commentaire, mode) {
-    try {
-      const query = mode === 'create' ? currentObservationQuery.value : currentEditingObservationQuery.value
-      await addCommentaireToCurrentObservationRequest(query, commentaire)
-    } catch (error) {
-      console.log(error)
-    }
+    const target = mode === 'create' ? currentObservationQuery.value : currentEditingObservationQuery.value
+    await addCommentaireToCurrentObservationRequest(target, commentaire)
   }
 
   async function endObservation() {

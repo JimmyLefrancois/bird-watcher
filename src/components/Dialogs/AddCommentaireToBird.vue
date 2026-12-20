@@ -1,10 +1,11 @@
 <template>
   <v-dialog
     fullscreen
+    @update:model-value="resetDraft"
   >
-    <template #activator="{ props }">
+    <template #activator="{ props: activatorProps }">
       <v-btn
-        v-bind="props"
+        v-bind="activatorProps"
         color="themeLightgreenColor"
         density="comfortable"
         :icon="selectedBird.commentaire ? 'mdi-comment-text' : 'mdi-comment'"
@@ -20,7 +21,7 @@
             :clearable="true"
             hide-details
             rows="4"
-            v-model="selectedBird.commentaire"
+            v-model="draft"
             class="mt-5 mb-0 pb-0"
             variant="solo-filled"
             label="Ajouter un commentaire sur l'oiseau"
@@ -50,7 +51,7 @@
 </template>
 
 <script setup>
-import {computed} from 'vue'
+import {computed, ref} from 'vue'
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";
 
@@ -69,8 +70,16 @@ const selectedBird = computed(() => {
   return currentObservationToHandle.value.observedBirds.find((observedBird) => props.bird.customId === observedBird.customId)
 })
 
-async function addCommentaire(isActive) {
-  updateBirdsListFromCurrentObservation(currentObservationToHandle.value)
+const draft = ref('')
+function resetDraft(open) {
+  draft.value = open ? selectedBird.value?.commentaire ?? '' : ''
+}
+
+function addCommentaire(isActive) {
+  const observation = currentObservationToHandle.value
+  if (!selectedBird.value) return
+  selectedBird.value.commentaire = draft.value ?? ''
+  if (!observation.endDate) updateBirdsListFromCurrentObservation(observation)
   isActive.value = false
 }
 </script>

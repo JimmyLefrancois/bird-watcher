@@ -1,10 +1,12 @@
 <template>
   <v-dialog
     fullscreen
+    :persistent="observationLoader"
+    @update:model-value="resetDraft"
   >
-    <template #activator="{ props }">
+    <template #activator="{ props: activatorProps }">
       <v-btn
-        v-bind="props"
+        v-bind="activatorProps"
         prepend-icon="mdi-comment"
         color="themeDarkGreenColor"
         elevation="2"
@@ -23,7 +25,7 @@
             :clearable="true"
             hide-details
             rows="4"
-            v-model="observationToComment.commentaire"
+            v-model="draft"
             class="mt-5 mb-0 pb-0"
             variant="solo-filled"
             label="Commenter l'observation"
@@ -31,6 +33,7 @@
           <div class="d-flex justify-space-between mt-5">
             <v-btn
               variant="outlined"
+              :disabled="observationLoader"
               color="red"
               prepend-icon="mdi-cancel"
               @click="isActive.value = false"
@@ -70,14 +73,24 @@ const {currentObservationListItem, currentEditingObservationListItem} = storeToR
 const mode = router.currentRoute.value.name === 'nouvelle-observation' ? 'create' : 'update'
 const observationToComment = mode === 'create' ? currentObservationListItem : currentEditingObservationListItem
 
+const draft = ref('')
+function resetDraft(open) {
+  draft.value = open ? observationToComment.value?.commentaire ?? '' : ''
+}
+
 async function addCommentaire(isActive) {
+  if (observationLoader.value) return
+  const observation = observationToComment.value
+  const text = draft.value ?? ''
   observationLoader.value = true
   try {
-    await addCommentaireToObservation(observationToComment.value.commentaire, mode)
+    if (mode === 'create') await addCommentaireToObservation(text, mode)
+    if (observation === observationToComment.value) observation.commentaire = text
     isActive.value = false
-  } catch (error) {
+  } catch {
     errorSnackbar()
+  } finally {
+    observationLoader.value = false
   }
-  observationLoader.value = false
 }
 </script>
