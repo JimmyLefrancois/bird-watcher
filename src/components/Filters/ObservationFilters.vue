@@ -1,5 +1,6 @@
 <template>
   <v-dialog
+    @update:model-value="restore"
     transition="dialog-bottom-transition"
     :fullscreen="true"
   >
@@ -60,7 +61,6 @@
             :clearable="true"
             :multiple="true"
             hide-details
-            @click:clear="blur"
           />
           <v-btn
             color="themeDarkGreenColor"
@@ -109,23 +109,28 @@ const filteredBirdsList = computed(() => {
   }
 })
 
-const activeFilters = computed(() => {
-  let count = 0
-  if (selectedBirds.value.length > 0) {
-    count++
+function snapshot() {
+  const type = typeFilter.value
+  return {
+    selectedBirds: [...(selectedBirds.value ?? [])],
+    typeFilter: type,
+    locationFilter: type === 2 ? locationFilter.value : null,
+    existingLocationFilter: type === 1 ? existingLocationFilter.value : null
   }
-  if (locationFilter.value) {
-    count++
-  }
-  if (typeFilter.value) {
-    count++
-  }
-  if (existingLocationFilter.value) {
-    count++
-  }
+}
 
-  return count
+const applied = ref(snapshot())
+const activeFilters = computed(() => {
+  const {selectedBirds, ...others} = applied.value
+  return Number(selectedBirds.length > 0) + Object.values(others).filter(Boolean).length
 })
+
+function restore() {
+  selectedBirds.value = [...applied.value.selectedBirds]
+  typeFilter.value = applied.value.typeFilter
+  locationFilter.value = applied.value.locationFilter
+  existingLocationFilter.value = applied.value.existingLocationFilter
+}
 
 function resetFilters() {
   selectedBirds.value = []
@@ -140,7 +145,14 @@ defineProps({
 })
 
 function setFilters(isActive) {
+  applied.value = snapshot()
+  emit('updateFilters', applied.value)
   isActive.value = false
-  emit('updateFilters', {selectedBirds, locationFilter, typeFilter, existingLocationFilter})
 }
+
+defineExpose({clear() {
+  resetFilters()
+  applied.value = snapshot()
+  emit('updateFilters', applied.value)
+}})
 </script>
