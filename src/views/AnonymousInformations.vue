@@ -7,17 +7,10 @@
       <button
         v-bind="props"
         type="button"
-        aria-label="Plumes en vue · Mode invité"
         class="guest-brand"
       >
-        <span><slot /></span>
-        <span class="guest-label">
-          <v-icon
-            icon="mdi-incognito"
-            size="16"
-          />
-          Invité
-        </span>
+        <slot />
+        <small class="guest-label">(Invité)</small>
       </button>
     </template>
     <template #default="{ isActive }">

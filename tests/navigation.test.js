@@ -11,6 +11,6 @@ it('regroupe le titre et la mention Invité dans la commande du dialogue', async
   const html = await renderToString(app)
   const button = html.match(/<button[^>]*>.*?<\/button>/s)?.[0]
   expect(button).toContain('aria-haspopup="dialog"')
-  expect(button).toContain('aria-label="Plumes en vue · Mode invité"')
-  expect(button.replace(/<[^>]+>/g, '')).toMatch(/Plumes en vue\s*Invité/)
+  expect(button).toContain('<small class="guest-label">(Invité)</small>')
+  expect(button.replace(/<[^>]+>/g, '')).toMatch(/Plumes en vue\s*\(Invité\)/)
 })

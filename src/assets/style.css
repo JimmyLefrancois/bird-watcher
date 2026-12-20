@@ -30,7 +30,7 @@
   letter-spacing: -.5px;
 }
 .field-book .v-app-bar.marsh-header {
-  background: linear-gradient(90deg, #eff1df 49%, transparent 72%),
+  background: linear-gradient(90deg, #eff1df clamp(49%, 240px, 66%), transparent max(72%, 250px)),
               #eff1df url('./roseliere.svg') right center / auto 100% no-repeat;
   color: #23372b;
   border-bottom: 1px solid #dce1d7;
@@ -41,17 +41,12 @@
   line-height: 1.15;
 }
 .brand .guest-brand {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
   min-height: 48px;
   vertical-align: middle;
-  gap: 3px;
   font: inherit;
   letter-spacing: inherit;
 }
-.guest-label { display: flex; align-items: center; gap: 5px; font: bold 13px/16px Roboto, sans-serif; letter-spacing: 0; }
+.guest-label { margin-inline-start: 6px; font: 500 13px/1.2 Roboto, sans-serif; letter-spacing: 0; }
 .paper, .field-book .v-main .v-card {
   background: white;
   border: 1px solid #dce1d7;

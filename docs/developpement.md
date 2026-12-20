@@ -47,7 +47,7 @@ La compilation produit `dist/`. Lancez `npm run preview` pour examiner cette ver
 
 ### Navigation sur téléphone
 
-En mode invité, vérifiez que « Invité » figure sous « Plumes en vue » et que le bloc est centré verticalement avec le bouton du menu. Touchez le titre pour ouvrir les informations, puis revenez au comptage. Avec un compte connecté, le titre seul reste centré en hauteur. Vérifiez que le total et les commandes de modification restent visibles sous le bandeau lors du défilement.
+En mode invité, vérifiez que « (Invité) » figure en plus petit à droite de « Plumes en vue », sur la même ligne, y compris à 320 px de large. Touchez le titre pour ouvrir les informations, puis revenez au comptage. Avec un compte connecté, le titre seul reste centré en hauteur. Vérifiez que le total et les commandes de modification restent visibles sous le bandeau lors du défilement.
 
 Démarrez une promenade fictive. Ouvrez puis fermez « Ajouter une espèce ». Testez Accueil, Comptage et Carnet avec une marge système basse de 0, 24 puis 34 px. Dans Chromium, la commande DevTools `Emulation.setSafeAreaInsetsOverride` accepte par exemple `{"insets":{"bottom":24}}`.
 
