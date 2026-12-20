@@ -55,7 +55,11 @@
           @click="expand = !expand"
         />
       </h3>
-      <v-list class="pt-1" role="list" aria-label="Espèces observées">
+      <v-list
+        class="pt-1"
+        role="list"
+        aria-label="Espèces observées"
+      >
         <v-list-item
           v-for="(bird, index) in sortedBirds"
           :key="index"
@@ -73,7 +77,8 @@
           </p>
           <v-scroll-x-transition>
             <v-list
-              role="list" aria-label="Individus observés"
+              role="list"
+              aria-label="Individus observés"
               class="py-0"
               v-show="expand"
             >
