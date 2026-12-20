@@ -47,7 +47,7 @@ import { useObservationsStore } from "@/store/observations";
 import {storeToRefs} from "pinia";
 import {useGeolocationStore} from "@/store/geolocation";
 
-const emit = defineEmits(['added', 'minus', 'toggle'])
+const emit = defineEmits(['minus', 'toggle'])
 const observationStore = useObservationsStore()
 const { currentObservationListItem, currentObservationToHandle } = storeToRefs(observationStore)
 const { updateBirdsListFromCurrentObservation } = observationStore
@@ -69,7 +69,6 @@ function addBird() {
   currentObservationToHandle.value.observedBirds.push(birdToAdd)
   if (props.type === 'create') {
     updateBirdsListFromCurrentObservation(currentObservationListItem.value)
-    emit('added', birdToAdd)
   }
 }
 </script>

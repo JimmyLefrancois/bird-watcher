@@ -1,7 +1,7 @@
 <template>
   <v-app class="field-book">
     <v-app-bar
-      color="#354a2c"
+      color="canopy"
     >
       <v-app-bar-nav-icon
         aria-label="Menu"

@@ -54,6 +54,7 @@
           <v-autocomplete
             variant="solo-filled"
             :items="filteredBirdsList"
+            :custom-filter="normalizedFilter"
             item-value="value"
             item-title="text"
             class="mb-3"
@@ -78,6 +79,7 @@
 </template>
 
 <script setup>
+import {normalizedFilter} from '@/helpers/birdTable'
 import {birdsList} from '@/conf/birds.js'
 import {computed, ref} from "vue";
 import { useObservationsStore } from "@/store/observations";

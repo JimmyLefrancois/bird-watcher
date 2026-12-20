@@ -32,7 +32,7 @@
 .field-book .brand { margin-left: 0; font-size: clamp(18px, 5.5vw, 23px); }
 .field-book .v-bottom-navigation { border-top: 1px solid #dce1d7; }
 .field-book .v-bottom-navigation .v-btn { gap: 4px; }
-.field-book .v-bottom-navigation .v-btn--active { box-shadow: inset 0 4px #495e2b; }
+.field-book .v-bottom-navigation .v-btn--active { color: #485a22 !important; box-shadow: inset 0 4px #657637; }
 .paper, .field-book .v-main .v-card {
   background: white;
   border: 1px solid #dce1d7;
@@ -57,7 +57,7 @@
 .trip-options .v-btn__content { width: 100%; gap: 12px; justify-content: start; text-align: left; font-size: 16px; }
 .trip-options small { display: block; font-size: 14px; font-weight: 400; }
 .trip-options .v-icon:last-child { margin-left: auto; }
-.trip-options [aria-pressed=true] { background: #eef3e4; border: 2px solid #495e2b; }
+.trip-options [aria-pressed=true] { background: #eef3e4; border: 2px solid #657637; }
 .journal-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .journal-heading .v-btn { min-height: 44px; padding: 0 4px; }
 .field-book .v-main .journal-entry { border: 0; border-top: 1px solid #dce1d7; border-radius: 0; padding: 8px 0; }
@@ -66,18 +66,34 @@
 .journal-entry .v-card-actions { min-height: 44px; flex-wrap: wrap; }
 .journal-entry .v-card-actions .v-btn { min-height: 44px; font-size: 14px; }
 .field-book .v-main .v-field { box-shadow: none; border-radius: 12px; border: 1px solid #adb9a7; }
-.field-book .v-bottom-navigation { padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
+/* La zone système prolonge le fond de la barre, sans seconde bande blanche. */
+.field-book .v-bottom-navigation {
+  background: #edf2df;
+  height: calc(64px + env(safe-area-inset-bottom)) !important;
+  align-items: flex-start;
+}
+.field-book .v-bottom-navigation__content { height: 63px; }
+html, body { background: #f3f4ec; }
+.field-book .v-application__wrap { min-height: 100dvh; }
+.field-book :is(.page-title, .journal-heading h1, .marsh, .trip h1, .record-name, .v-main h2, .v-main h3, .v-main .v-card-title),
+.v-overlay .v-card :is(h2, h3, .v-card-title) {
+  color: #56682e !important;
+  font-family: Georgia, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.025em;
+}
+.field-book .v-main .v-card-title { line-height: 1.25; }
 .field-book .v-main { margin-bottom: env(safe-area-inset-bottom); }
 .field-book .page-title { margin-bottom: 10px; }
 .field-book .trip-options .v-btn__content { display: flex; flex: 1; }
 .field-book .trip-options .v-btn { display: flex; }
 .field-book .v-field__outline { border-radius: inherit; }
 .field-book .v-field--filled .v-field__outline { display: none; }
-.field-book .v-field--focused { outline: 2px solid #495e2b; }
+.field-book .v-field--focused { outline: 2px solid #657637; }
 .field-book .v-card-actions { flex-wrap: wrap; }
 .field-book .v-main .v-btn--block { min-height: 44px; }
 @media (max-width: 380px) {
-  .field-book .v-main > .v-container { padding-inline: 10px; }
+  .field-book .v-main > .v-container { padding-inline: 12px; }
   .edit-trip { padding: 10px; }
 }
 .field-book .v-main :is(button, input, a) { scroll-margin-block: 124px 86px; }
