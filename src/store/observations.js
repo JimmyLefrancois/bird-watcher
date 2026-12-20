@@ -22,7 +22,7 @@ export const useObservationsStore = defineStore('observations', () => {
   const {errorSnackbar} = useSnackbarStore()
   const { currentUser } = storeToRefs(userStore)
   const uid = computed(() => currentUser.value?.uid)
-  const { items: observationsList, failed: loadFailed } = useUserCollection(uid, 'observations')
+  const { items: observationsList, failed: loadFailed, retry } = useUserCollection(uid, 'observations')
   const legacyDraft = useStorage('currentObservation', null)
   const currentObservation = ref(null)
   const editingObservation = ref(null)
@@ -182,6 +182,7 @@ export const useObservationsStore = defineStore('observations', () => {
     currentObservation,
     draftUnavailable,
     loadFailed,
+    retry,
     editingObservation,
     observationToShow,
     endedObservations,

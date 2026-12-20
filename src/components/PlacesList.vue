@@ -9,6 +9,12 @@
       Vos lieux d'observations
     </v-card-title>
     <v-card-text class="pb-0">
+      <CollectionState
+        :failed="observationPlaceStore.loadFailed"
+        :loading="!observationPlaceStore.observationsPlacesList"
+        label="les lieux"
+        @retry="observationPlaceStore.retry"
+      />
       <v-data-table
         v-if="observationsPlacesList?.length > 0"
         :items="observationsPlacesList"
@@ -31,7 +37,7 @@
         <template #bottom />
       </v-data-table>
       <template
-        v-else
+        v-else-if="observationPlaceStore.observationsPlacesList"
       >
         <p class="mt-1">
           Aucun lieu n'a encore été enregistré.
@@ -45,6 +51,7 @@
 </template>
 
 <script setup>
+import CollectionState from '@/components/CollectionState.vue'
 import { useObservationsPlacesStore } from '@/store/places'
 import {storeToRefs} from "pinia";
 import RemovePlace from "@/components/Dialogs/RemovePlace.vue";

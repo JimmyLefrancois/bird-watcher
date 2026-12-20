@@ -17,7 +17,11 @@ export function useUserCollection(uid, name) {
   const items = ref(null)
   const failed = ref(false)
 
-  watchAccount(uid, (owner, scope) => {
+  const attempt = ref(0)
+  function retry() {
+    attempt.value++
+  }
+  watchAccount(() => [uid.value, attempt.value], ([owner], scope) => {
     items.value = null
     failed.value = false
     if (!owner) return
@@ -35,5 +39,5 @@ export function useUserCollection(uid, name) {
     }, { immediate: true, flush: 'sync' })
   })
 
-  return { items, failed }
+  return { items, failed, retry }
 }

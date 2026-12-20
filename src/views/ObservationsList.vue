@@ -44,9 +44,16 @@
       Nouvelle observation
     </v-btn>
   </template>
+  <CollectionState
+    :failed="observationStore.loadFailed"
+    :loading="!endedObservations"
+    label="les observations"
+    @retry="observationStore.retry"
+  />
 </template>
 
 <script setup>
+import CollectionState from '@/components/CollectionState.vue'
 import { useObservationsStore } from "@/store/observations";
 import {storeToRefs} from "pinia";
 import ObservationsListItem from "@/components/ObservationsListItem";
@@ -94,7 +101,7 @@ const filteredObservations = computed(() => {
       return a.startDate < b.startDate ? 1 : -1
     })
   }
-  return []
+  return null
 })
 
 function getObservationsFilteredByBirds(observation)
