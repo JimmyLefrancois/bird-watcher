@@ -1,7 +1,9 @@
 <template>
   <v-app class="field-book">
     <v-app-bar
-      color="canopy"
+      class="marsh-header"
+      height="78"
+      elevation="0"
     >
       <v-app-bar-nav-icon
         aria-label="Menu"
@@ -10,12 +12,14 @@
         @click.stop="drawer = !drawer"
       />
       <v-app-bar-title class="brand">
-        Plumes en vue
+        <AnonymousInformations
+          v-if="currentUser?.isAnonymous"
+          :key="userKey"
+        >
+          Plumes en vue
+        </AnonymousInformations>
+        <span v-else>Plumes en vue</span>
       </v-app-bar-title>
-      <AnonymousInformations
-        v-if="currentUser && currentUser.isAnonymous"
-        :key="userKey"
-      />
     </v-app-bar>
 
     <v-navigation-drawer
@@ -120,7 +124,8 @@
       aria-label="Raccourcis"
       color="themeDarkGreenColor"
       grow
-      height="64"
+      mode="horizontal"
+      height="50"
       elevation="0"
     >
       <v-btn :to="{ name: 'accueil' }">

@@ -3,8 +3,8 @@
     @submit.prevent="submitObservation"
     class="paper new-trip"
   >
-    <h1 class="marsh">
-      Nouvelle<br>sortie
+    <h1 class="page-title">
+      Nouvelle sortie
     </h1>
     <TypeSortie
       ref="choice"

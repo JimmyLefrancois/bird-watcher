@@ -226,7 +226,7 @@ watch(
 .trip { justify-content: space-between; padding-top: 8px; }
 .trip h1 { overflow-wrap: anywhere; font: bold 22px/1.2 Georgia, serif !important; }
 .status { padding-bottom: 12px; font-size: 14px; }
-.summary { padding: 12px; background: #edf1e2; margin: 0 -12px; position: sticky; top: 64px; z-index: 3; }
+.summary { padding: 12px; background: #edf1e2; margin: 0 -12px; position: sticky; top: var(--v-layout-top); z-index: 3; }
 .counting :deep(.v-btn--block) { min-height: 44px; }
 .finish { display: grid; grid-template-columns: minmax(0, 1fr) 48px; margin-top: 8px; }
 .add-species {
@@ -234,10 +234,10 @@ watch(
   inset: auto 0 var(--nav-height);
   max-width: 640px;
   margin: auto;
-  padding: 10px 14px;
+  padding: 8px 12px;
   background: white;
   border-top: 1px solid #dce1d7;
   z-index: 4;
 }
-.counting { margin-bottom: calc(var(--nav-height) + 16px); }
+.counting { margin-bottom: 72px; }
 </style>
