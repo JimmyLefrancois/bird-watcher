@@ -57,6 +57,15 @@ Le fond de l’onglet actif doit atteindre le bas de l’écran et les libellés
 const nav = document.querySelector('.v-bottom-navigation')
 const buttons = [...nav.querySelectorAll('.v-btn')]
 console.assert(buttons.length === 3 && buttons.every(b => b.getBoundingClientRect().bottom === innerHeight))
+const centre = element => {
+  const {top, height} = element.getBoundingClientRect()
+  return top + height / 2
+}
+for (const button of buttons) {
+  for (const selector of ['.nav-label', '.v-icon']) {
+    console.assert(Math.abs(centre(button.querySelector(selector)) - centre(button)) < 1, selector)
+  }
+}
 const add = document.querySelector('.add-species')
 if (add) console.assert(add.getBoundingClientRect().bottom === nav.getBoundingClientRect().top)
 ```
