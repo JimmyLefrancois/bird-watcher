@@ -66,13 +66,16 @@
 .journal-entry .v-card-actions { min-height: 44px; flex-wrap: wrap; }
 .journal-entry .v-card-actions .v-btn { min-height: 44px; font-size: 14px; }
 .field-book .v-main .v-field { box-shadow: none; border-radius: 12px; border: 1px solid #adb9a7; }
-/* La zone système prolonge le fond de la barre, sans seconde bande blanche. */
+/* Les libellés ont déjà 12 px de dégagement sous eux. */
+.field-book {
+  --nav-extra: max(0px, env(safe-area-inset-bottom, 0px) - 12px);
+  --nav-height: calc(64px + var(--nav-extra));
+}
 .field-book .v-bottom-navigation {
   background: #edf2df;
-  height: calc(64px + env(safe-area-inset-bottom)) !important;
-  align-items: flex-start;
+  height: var(--nav-height) !important;
 }
-.field-book .v-bottom-navigation__content { height: 63px; }
+.field-book .v-bottom-navigation__content > .v-btn { padding-bottom: var(--nav-extra); }
 html, body { background: #f3f4ec; }
 .field-book .v-application__wrap { min-height: 100dvh; }
 .field-book :is(.page-title, .journal-heading h1, .marsh, .trip h1, .record-name, .v-main h2, .v-main h3, .v-main .v-card-title),
@@ -83,7 +86,7 @@ html, body { background: #f3f4ec; }
   letter-spacing: -.025em;
 }
 .field-book .v-main .v-card-title { line-height: 1.25; }
-.field-book .v-main { margin-bottom: env(safe-area-inset-bottom); }
+.field-book .v-main { margin-bottom: var(--nav-extra); }
 .field-book .page-title { margin-bottom: 10px; }
 .field-book .trip-options .v-btn__content { display: flex; flex: 1; }
 .field-book .trip-options .v-btn { display: flex; }
