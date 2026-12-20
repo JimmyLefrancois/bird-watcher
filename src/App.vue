@@ -3,8 +3,7 @@
   <v-app style="background-image: url('/background.jpg');">
     <v-container :fluid="true">
       <v-app-bar
-        :color="countingRoute ? 'themeDarkGreenColor' : 'themeLightgreenColor'"
-        :image="countingRoute ? undefined : '/green-background.jpg'"
+        color="themeDarkGreenColor"
       >
         <v-app-bar-nav-icon
           aria-label="Menu"

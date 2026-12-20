@@ -16,7 +16,7 @@
       <p class="d-flex align-center">
         <v-icon
           class="pr-2"
-          color="themeLightgreenColor"
+          color="themeDarkGreenColor"
           icon="mdi-map-marker"
         />
         Lieu :
@@ -28,7 +28,7 @@
       <p class="d-flex align-center">
         <v-icon
           class="pr-2"
-          color="themeLightgreenColor"
+          color="themeDarkGreenColor"
           icon="mdi-binoculars"
         />
         Type :
@@ -39,7 +39,7 @@
       <p class="d-flex align-center">
         <v-icon
           class="pr-2"
-          color="themeLightgreenColor"
+          color="themeDarkGreenColor"
           icon="mdi-calendar"
         />
         {{ format(observationToShowItem.startDate, 'dd/MM/yyy HH:mm') }} au

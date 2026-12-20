@@ -36,7 +36,7 @@
           :disabled="userLoader"
           :block="true"
           size="large"
-          color="#9DA65D"
+          color="themeDarkGreenColor"
           elevation="3"
           type="submit"
         >

@@ -22,6 +22,8 @@ export default createVuetify({
           themeBlackColor: '#202426',
           themeDarkGreenColor: '#6C733D',
           themeLightgreenColor: '#9DA65D',
+          'on-themeLightgreenColor': '#202426',
+          'on-themeDarkGreenColor': '#FFFFFF',
           themeGreyColor: '#8C8C88',
           themeWhiteColor: '#F2F2F2',
         },

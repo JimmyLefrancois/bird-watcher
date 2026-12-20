@@ -20,7 +20,7 @@
         <v-card-actions>
           <v-spacer />
           <v-btn
-            color="red"
+            color="error"
             prepend-icon="mdi-cancel"
             @click="isActive.value = false"
           >
@@ -29,7 +29,7 @@
           <v-btn
             :disabled="observationLoader"
             :loading="observationLoader"
-            color="green"
+            color="themeDarkGreenColor"
             prepend-icon="mdi-check"
             @click="removeBirdFromObservation"
           >

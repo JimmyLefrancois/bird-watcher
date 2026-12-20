@@ -4,7 +4,7 @@
       <v-btn
         v-bind="props"
         icon="mdi-archive-outline"
-        color="red"
+        color="error"
         variant="text"
         density="compact"
       />
@@ -19,7 +19,7 @@
         <v-card-actions>
           <v-spacer />
           <v-btn
-            color="red"
+            color="error"
             prepend-icon="mdi-cancel"
             @click="isActive.value = false"
           >
@@ -28,7 +28,7 @@
           <v-btn
             :disabled="placeLoader"
             :loading="placeLoader"
-            color="green"
+            color="themeDarkGreenColor"
             prepend-icon="mdi-check"
             @click="removePlace(isActive)"
           >

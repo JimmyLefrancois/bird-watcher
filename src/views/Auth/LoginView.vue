@@ -35,7 +35,7 @@
           :loading="userLoader"
           :disabled="userLoader"
           :block="true"
-          color="#9DA65D"
+          color="themeDarkGreenColor"
           elevation="3"
           size="large"
           @click="logUser"
@@ -46,7 +46,7 @@
     </v-card-text>
     <v-card-text class="text-center pt-1">
       <router-link
-        style="color: #9DA65D"
+        style="color: rgb(var(--v-theme-themeDarkGreenColor))"
         class="text-decoration-none"
         :to="{'name': 'reset'}"
       >

@@ -1,7 +1,7 @@
 <template>
   <v-snackbar
     v-model="displayed"
-    :color="type === 'success' ? '#9DA65D' : 'error'"
+    :color="type === 'success' ? 'themeDarkGreenColor' : 'error'"
     @update:model-value="snackbarStore.resetSnackbar()"
   >
     {{ text }}

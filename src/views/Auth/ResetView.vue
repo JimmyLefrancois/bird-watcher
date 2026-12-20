@@ -1,7 +1,7 @@
 <template>
   <div v-if="emailHasBeenSent">
     <v-banner
-      color="themeLightgreenColor"
+      color="themeDarkGreenColor"
       icon="mdi-email-check"
       lines="two"
       class="align-center mt-3"
@@ -14,7 +14,7 @@
     </v-banner>
     <v-btn
       class="mt-3"
-      color="themeLightgreenColor"
+      color="themeDarkGreenColor"
       :to="{'name': 'accueil'}"
       :block="true"
     >
@@ -47,7 +47,7 @@
           :disabled="userLoader"
           :block="true"
           size="large"
-          color="#9DA65D"
+          color="themeDarkGreenColor"
           elevation="3"
           @click="reset"
           class="mt-3"

@@ -43,7 +43,7 @@
           </p>
           <v-btn
             @click="isActive.value = false"
-            color="#9DA65D"
+            color="themeDarkGreenColor"
             class="mt-3"
             :block="true"
             :to="{name: 'creer-mon-compte'}"

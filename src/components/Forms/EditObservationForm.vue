@@ -49,14 +49,14 @@
         <v-card-actions>
           <v-spacer />
           <v-btn
-            color="red"
+            color="error"
             prepend-icon="mdi-cancel"
             @click="displayBirdRemoveDialog = false"
           >
             Annuler
           </v-btn>
           <v-btn
-            color="green"
+            color="themeDarkGreenColor"
             prepend-icon="mdi-check"
             @click="removeBirdFormList"
           >
