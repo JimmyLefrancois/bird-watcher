@@ -16,22 +16,17 @@ export const useUsersStore = defineStore('users', () => {
   const currentUser = ref(null)
   const userKey = ref(null)
 
+  function setCurrentUser(user) {
+    currentUser.value = user
+    userKey.value = user ? user.uid + user.isAnonymous : null
+  }
+
   function fetchUser() {
-    auth.onAuthStateChanged(async user => {
-      if (user) {
-        currentUser.value = user
-        userKey.value = currentUser.value.uid + currentUser.value.isAnonymous
-      }
-    })
+    return auth.onAuthStateChanged(setCurrentUser)
   }
 
   async function logout() {
-    try {
-      await signOut(auth)
-      currentUser.value = null
-    } catch (error) {
-      console.log(error)
-    }
+    await signOut(auth)
   }
 
   async function resetPassword(email) {
