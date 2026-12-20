@@ -34,7 +34,7 @@
             <v-btn
               variant="outlined"
               :disabled="observationLoader"
-              color="red"
+              color="error"
               prepend-icon="mdi-cancel"
               @click="isActive.value = false"
             >

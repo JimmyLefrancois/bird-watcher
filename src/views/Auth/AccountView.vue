@@ -40,7 +40,7 @@
           :loading="loader"
           :disabled="loader"
           :block="true"
-          color="#9DA65D"
+          color="themeDarkGreenColor"
           elevation="3"
           size="large"
           @click="handleResetPassword"

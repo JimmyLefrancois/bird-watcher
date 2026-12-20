@@ -29,7 +29,7 @@
           />
           <div class="d-flex justify-space-between mt-5">
             <v-btn
-              color="red"
+              color="error"
               variant="outlined"
               prepend-icon="mdi-cancel"
               @click="isActive.value = false"
