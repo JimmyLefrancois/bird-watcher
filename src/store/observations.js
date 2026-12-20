@@ -44,8 +44,14 @@ export const useObservationsStore = defineStore('observations', () => {
   }
 
   async function updateBirdsListFromCurrentObservation(observation) {
+    // En édition, editObservation enregistre les oiseaux à la validation du formulaire.
+    if (router.currentRoute.value.name !== 'nouvelle-observation') return
+
+    const target = currentObservationQuery.value
+    if (!target || observation?.id !== target.id) return
+
     try {
-      await updateBirdsListFromCurrentObservationRequest(currentObservationQuery.value, observation)
+      await updateBirdsListFromCurrentObservationRequest(target, observation)
     } catch (error) {
       console.log(error)
     }
