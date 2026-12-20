@@ -9,7 +9,7 @@
       <v-btn
         size="44"
         icon="mdi-gender-male"
-        aria-label="Mâle"
+        :aria-label="'Mâle · ' + species"
         :aria-pressed="bird.gender === 'male'"
         :color="bird.gender === 'male' ? 'themeDarkGreenColor' : 'white'"
         @click="setGender('male', bird)"
@@ -17,7 +17,7 @@
       <v-btn
         size="44"
         icon="mdi-gender-female"
-        aria-label="Femelle"
+        :aria-label="'Femelle · ' + species"
         :aria-pressed="bird.gender === 'female'"
         :color="bird.gender === 'female' ? 'themeDarkGreenColor' : 'white'"
         @click="setGender('female', bird)"
@@ -27,6 +27,7 @@
         :key="bird.customId"
       />
       <RemoveBirdFromObservation
+        :species="species"
         @remove-bird-from-observation="removeBirdFromObservedBirds"
         :key="bird.customId"
       />
@@ -35,6 +36,8 @@
 </template>
 
 <script setup>
+import {computed} from 'vue'
+import {findBirdInBirdsList} from '@/helpers/birdHelpers'
 import RemoveBirdFromObservation from "@/components/Dialogs/RemoveBirdFromObservation.vue";
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";
@@ -49,6 +52,8 @@ const props = defineProps({
   bird: {type: Object, default: null},
   columns: {type: Array, default: () => []}
 })
+
+const species = computed(() => findBirdInBirdsList(props.bird.id).text)
 
 function removeBirdFromObservedBirds() {
   const observedBirdsIndex = currentObservationToHandle.value.observedBirds.findIndex((bird) => {

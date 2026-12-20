@@ -22,11 +22,13 @@
         >
           <v-btn
             icon="mdi-close"
+            aria-label="Fermer les filtres"
             @click="isActive.value = false"
           />
         </v-toolbar>
         <v-card-text>
-          <p
+          <button
+            type="button"
             class="text-decoration-underline text-center dp__pointer"
             @click="resetFilters()"
           >
@@ -35,7 +37,7 @@
               icon="mdi-filter-off"
             />
             Réinitialiser les filtres
-          </p>
+          </button>
           <div class="mb-3">
             <TypeSortieFilter v-model="typeFilter" />
           </div>

@@ -8,6 +8,7 @@
       >
         <v-app-bar-nav-icon
           aria-label="Menu"
+          :aria-expanded="drawer"
           variant="text"
           @click.stop="drawer = !drawer"
         />
@@ -19,6 +20,7 @@
         location="left"
       >
         <v-list
+          aria-label="Navigation principale"
           :nav="true"
           density="compact"
         >

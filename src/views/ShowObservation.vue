@@ -1,10 +1,10 @@
 <template>
-  <p
+  <router-link
     class="text-decoration-underline text-center dp__pointer mt-3"
-    @click="router.push({name: 'mes-observations'})"
+    :to="{name: 'mes-observations'}"
   >
     Retour à la liste de mes observations
-  </p>
+  </router-link>
   <v-card
     class="mt-3"
     v-if="observationToShowItem"
@@ -55,7 +55,7 @@
           @click="expand = !expand"
         />
       </h3>
-      <v-list class="pt-1">
+      <v-list class="pt-1" role="list" aria-label="Espèces observées">
         <v-list-item
           v-for="(bird, index) in sortedBirds"
           :key="index"
@@ -73,6 +73,7 @@
           </p>
           <v-scroll-x-transition>
             <v-list
+              role="list" aria-label="Individus observés"
               class="py-0"
               v-show="expand"
             >

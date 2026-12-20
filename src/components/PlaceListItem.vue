@@ -13,6 +13,7 @@
     <template #append="{}">
       <v-list-item-action :end="true">
         <RemovePlace
+          :name="place.name"
           @remove-place="tryToRemovePlace(place)"
           :place-loader="placeLoader"
         />

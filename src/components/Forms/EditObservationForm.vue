@@ -241,7 +241,6 @@ watch(
   () => selectedBird.value,
   (id) => {
     if (id !== null) {
-      document.activeElement?.blur?.()
       currentObservationToHandle.value.observedBirds.push(createRetrospectiveBird(id))
       selectedBird.value = null
     }

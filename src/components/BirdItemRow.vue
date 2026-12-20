@@ -4,7 +4,7 @@
     <span
       class="mr-2"
       aria-live="polite"
-    >{{ bird.count }}</span>
+    ><span class="d-sr-only">{{ findBirdInBirdsList(bird.id).text }} · </span>{{ bird.count }}</span>
     <v-btn
       :aria-label="'Ajouter un individu · ' + findBirdInBirdsList(bird.id).text + ' · total ' + bird.count"
       color="themeDarkGreenColor"

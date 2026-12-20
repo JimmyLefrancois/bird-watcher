@@ -22,6 +22,7 @@
             <td>{{ item.name }}</td>
             <td>
               <RemovePlace
+                :name="item.name"
                 @remove-place="tryToRemovePlace(item)"
                 :place-loader="placeLoader"
               />
