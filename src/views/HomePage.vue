@@ -1,53 +1,51 @@
 <template>
-  <router-link
+  <v-card
     :to="{name: 'nouvelle-observation'}"
-    class="text-decoration-none"
+    class="mt-4"
+    rounded="lg"
   >
-    <v-card
-      class="mt-3"
-      elevation="3"
-    >
-      <v-img
-        src="/add-background.jpg"
-        class="align-end"
-        gradient="to bottom, rgba(0,0,0,.01), rgba(0,0,0,.1)"
-        height="150px"
-        :cover="true"
+    <v-img
+      src="/add-background.jpg"
+      alt=""
+      height="clamp(130px, 30vw, 260px)"
+      cover
+      position="center 40%"
+    />
+    <div class="pa-4">
+      <h2 class="text-h6">
+        {{ trip ? 'Reprendre la sortie' : 'Nouvelle observation' }}
+      </h2>
+      <p
+        v-if="trip"
+        class="place"
       >
-        <v-card-title class="text-white align-center justify-center">
-          Nouvelle observation
-        </v-card-title>
-      </v-img>
-    </v-card>
-  </router-link>
-  <router-link
+        <LocationName :observation="trip" /> · {{ trip.observedBirds.length }}
+        {{ trip.observedBirds.length > 1 ? 'oiseaux' : 'oiseau' }}
+      </p>
+    </div>
+  </v-card>
+  <v-card
     :to="{name: 'mes-observations'}"
-    class="text-decoration-none"
+    class="mt-4 pa-4"
+    rounded="lg"
   >
-    <v-card
-      class="mt-3"
-      elevation="3"
-    >
-      <v-img
-        src="/add-background.jpg"
-        class="align-end"
-        gradient="to bottom, rgba(0,0,0,.01), rgba(0,0,0,.1)"
-        height="150px"
-        :cover="true"
-      >
-        <v-card-title class="text-white align-center justify-center">
-          Mes observations
-        </v-card-title>
-      </v-img>
-    </v-card>
-  </router-link>
+    <h2 class="text-h6">
+      <v-icon icon="mdi-history" /> Mes observations
+    </h2>
+    <p v-if="history">
+      {{ history.length }} {{ history.length > 1 ? 'sorties terminées' : 'sortie terminée' }}
+    </p>
+  </v-card>
 </template>
 
 <script setup>
+import {storeToRefs} from 'pinia'
+import {useObservationsStore} from '@/store/observations'
+import LocationName from '@/components/LocationName.vue'
+const {currentObservationListItem: trip, endedObservations: history} = storeToRefs(useObservationsStore())
 </script>
 
 <style scoped>
-.v-card-title {
-  background-color: rgba(0, 0, 0, 0.30) !important;
-}
+.place { overflow-wrap: anywhere; }
+h2 { color: rgb(var(--v-theme-themeDarkGreenColor)); }
 </style>

@@ -66,17 +66,13 @@
       color="themeDarkGreenColor"
       variant="text"
       size="small"
+      :aria-expanded="show"
+      :append-icon="show ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+      class="text-none"
       @click="show = !show"
     >
-      Voir les espèces observées
+      {{ show ? 'Masquer les espèces' : 'Voir les espèces' }}
     </v-btn>
-
-    <v-spacer />
-
-    <v-btn
-      :icon="show ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-      @click="show = !show"
-    />
   </v-card-actions>
   <v-expand-transition>
     <div v-show="show">
