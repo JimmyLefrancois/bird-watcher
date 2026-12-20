@@ -50,11 +50,10 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function resetPassword(email) {
-    console.log(email)
     try {
       await sendPasswordResetEmail(auth, email)
     } catch (error) {
-      console.log(error)
+      if (error.code !== 'auth/user-not-found') throw error
     }
   }
 
@@ -63,11 +62,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function loginAsAnonymous() {
-    try {
-      await signInAnonymously(auth)
-    } catch (error) {
-      console.log(error)
-    }
+    await signInAnonymously(auth)
   }
 
   async function createAccount(user) {

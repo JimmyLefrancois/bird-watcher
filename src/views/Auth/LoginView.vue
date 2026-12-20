@@ -38,7 +38,7 @@
           color="#9DA65D"
           elevation="3"
           size="large"
-          @click="logUser"
+          type="submit"
         >
           Me connecter
         </v-btn>
@@ -110,6 +110,7 @@ const rules = {
 const v$ = useVuelidate(rules, user.value)
 
 async function loginAsAnonymousUser() {
+  if (userLoader.value) return
   userLoader.value = true
   try {
     await loginAsAnonymous()
@@ -119,9 +120,10 @@ async function loginAsAnonymousUser() {
     })
     await router.push({'name': 'accueil'})
   } catch (error) {
-    errorSnackbar()
+    errorSnackbar('Connexion invitée impossible. Vérifiez le réseau et réessayez.')
+  } finally {
+    userLoader.value = false
   }
-  userLoader.value = false
 }
 
 async function logUser() {
