@@ -3,7 +3,7 @@
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
-        aria-label="Retirer cet oiseau"
+        :aria-label="'Retirer cet oiseau · ' + species"
         color="error"
         variant="text"
         size="44"
@@ -42,6 +42,7 @@
 </template>
 
 <script setup>
+defineProps({species: {type: String, required: true}})
 import { useObservationsStore } from "@/store/observations";
 import {storeToRefs} from "pinia";
 const store = useObservationsStore()

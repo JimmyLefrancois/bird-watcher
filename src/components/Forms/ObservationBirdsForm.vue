@@ -209,7 +209,6 @@ watch(
   () => selectedBird.value,
   (id) => {
     if (id !== null) {
-      document.activeElement?.blur?.()
       const birdToAdd = createObservedBird(id, isUsingGeolocation.value ? coordinates.value : null)
       currentObservationListItem.value.observedBirds.push(birdToAdd)
       remember(birdToAdd)

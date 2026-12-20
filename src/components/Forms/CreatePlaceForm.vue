@@ -7,6 +7,7 @@
         size="small"
         color="themeLightgreenColor"
         icon="mdi-plus"
+        aria-label="Ajouter un lieu"
       />
       <v-btn
         v-else
@@ -29,6 +30,7 @@
       >
         <v-btn
           icon="mdi-close"
+          aria-label="Fermer"
           @click="closeModal(isActive)"
         />
       </v-toolbar>

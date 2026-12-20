@@ -3,6 +3,7 @@
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
+        :aria-label="'Archiver le lieu ' + name"
         icon="mdi-archive-outline"
         color="error"
         variant="text"
@@ -45,6 +46,7 @@
 const emit = defineEmits(['removePlace'])
 
 defineProps({
+  name: {type: String, required: true},
   placeLoader: {type: Boolean, default: null},
   mode: {type: String, default: null}
 })

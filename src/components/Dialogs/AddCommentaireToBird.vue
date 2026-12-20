@@ -6,7 +6,7 @@
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
-        aria-label="Commenter cet oiseau"
+        :aria-label="'Commenter cet oiseau · ' + findBirdInBirdsList(bird.id).text"
         color="themeDarkGreenColor"
         size="44"
         :icon="selectedBird.commentaire ? 'mdi-comment-text' : 'mdi-comment'"
@@ -52,6 +52,7 @@
 </template>
 
 <script setup>
+import {findBirdInBirdsList} from '@/helpers/birdHelpers'
 import {computed, ref} from 'vue'
 import {useObservationsStore} from "@/store/observations";
 import {storeToRefs} from "pinia";
