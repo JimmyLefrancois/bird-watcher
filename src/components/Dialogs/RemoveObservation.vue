@@ -20,7 +20,7 @@
         aria-label="Supprimer la sortie"
         :disabled="observationLoader"
         :color="mode === 'active' ? 'error' : 'white'"
-        :density="mode === 'active' ? 'default' : 'compact'"
+        size="44"
         variant="text"
         icon="mdi-delete-outline"
       />

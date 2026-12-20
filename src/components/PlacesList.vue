@@ -17,6 +17,7 @@
       />
       <v-data-table
         v-if="observationsPlacesList?.length > 0"
+        class="place-table"
         :items="observationsPlacesList"
         :items-per-page="-1"
         item-value="id"
@@ -25,7 +26,9 @@
       >
         <template #item="{ item }">
           <tr>
-            <td>{{ item.name }}</td>
+            <td class="place-name">
+              {{ item.name }}
+            </td>
             <td>
               <RemovePlace
                 :name="item.name"
@@ -68,7 +71,7 @@ const placeLoader = ref(false)
 
 const headers = [
   { title: 'Nom', align: 'start', key: 'name' },
-  { title: 'Actions', align: 'start', sortable: false }
+  { title: 'Actions', width: 96, align: 'start', sortable: false }
 ]
 
 async function tryToRemovePlace(place) {
@@ -88,6 +91,8 @@ async function tryToRemovePlace(place) {
 </script>
 
 <style>
+.place-table table { table-layout: fixed; }
+.place-name { overflow-wrap: anywhere; }
 .v-list-item {
   min-height: auto;
 }

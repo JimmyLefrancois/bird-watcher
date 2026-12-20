@@ -3,8 +3,11 @@
     class="font-weight-regular pb-0 pt-0 mb-2"
     style="background-color: #6C733D"
   >
-    <v-row justify="space-between">
-      <v-col cols="10">
+    <v-row
+      class="place-heading"
+      align="center"
+    >
+      <v-col class="place-title">
         <span
           style="font-size: 16px"
           class="text-white"
@@ -16,7 +19,7 @@
           />
         </span>
       </v-col>
-      <v-col cols="2">
+      <v-col cols="auto">
         <RemoveObservation
           :observation="observation"
           :observation-loader="observationLoader"
@@ -27,7 +30,7 @@
     </v-row>
   </v-card-title>
   <v-card-subtitle
-    style="font-size: 14px; opacity: 1"
+    style="font-size: 14px; opacity: 1; white-space: normal"
   >
     <p class="mb-1">
       <LocationType
@@ -154,4 +157,9 @@ async function deleteObservation(observation) {
 .v-btn--icon.v-btn--density-default {
   height: auto;
 }
+</style>
+
+<style scoped>
+.place-title { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.place-heading { flex-wrap: nowrap; }
 </style>
