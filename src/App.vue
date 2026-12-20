@@ -91,6 +91,7 @@
           md="6"
         >
           <ReloadPWa />
+          <ObservationSync v-if="currentUser" />
           <AnonymousInformations
             v-if="currentUser && currentUser.isAnonymous"
             :key="userKey"
@@ -113,6 +114,7 @@ import AnonymousInformations from "@/views/AnonymousInformations";
 import BaseSnackbar from "@/components/BaseSnackbar";
 import {useSnackbarStore} from "@/store/snackbar";
 import ReloadPWa from "@/components/ReloadPWa.vue";
+import ObservationSync from "@/components/ObservationSync.vue"
 
 const geolocationStore = useGeolocationStore()
 const { isUsingGeolocation } = storeToRefs(geolocationStore)
