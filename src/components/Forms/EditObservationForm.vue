@@ -108,7 +108,7 @@
       :headers="headers"
       :custom-key-sort="sortBirds"
       :items="birdsFromCurrentObservation"
-      class="mb-3"
+      class="bird-counts mb-3"
       :items-per-page="-1"
       show-expand
       no-data-text="Aucun oiseau observé."
@@ -123,7 +123,10 @@
           <td>
             <v-btn
               variant="text"
-              :icon="isExpanded(internalItem) ? 'mdi-chevron-down' : 'mdi-chevron-up'"
+              size="44"
+              :aria-expanded="isExpanded(internalItem)"
+              :aria-label="'Détails · ' + findBirdInBirdsList(item.id).text"
+              :icon="isExpanded(internalItem) ? 'mdi-chevron-up' : 'mdi-chevron-down'"
               @click="toggleExpand(internalItem)"
             />
           </td>
@@ -163,6 +166,7 @@ import {useSnackbarStore} from "@/store/snackbar";
 import AddCommentaireToObservation from "@/components/Dialogs/AddCommentaireToObservation.vue";
 import TypeSortie from "@/components/Forms/TypeSortie.vue";
 import ChoosePlaceOrLocation from "@/components/Forms/ChoosePlaceOrLocation.vue";
+import {findBirdInBirdsList} from '@/helpers/birdHelpers'
 import BirdInformations from "@/components/BirdInformations.vue";
 
 import {getCurrentInstance, onScopeDispose} from 'vue'

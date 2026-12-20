@@ -6,8 +6,9 @@
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
-        color="themeLightgreenColor"
-        density="comfortable"
+        aria-label="Commenter cet oiseau"
+        color="themeDarkGreenColor"
+        size="44"
         :icon="selectedBird.commentaire ? 'mdi-comment-text' : 'mdi-comment'"
         class="me-auto pa-1"
       />

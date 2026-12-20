@@ -43,7 +43,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 function setup(component, props = {}) {
   const app = createApp({}).provide(ssrContextKey, {})
-  return app.runWithContext(() => component.setup(props, {expose: vi.fn()}))
+  return app.runWithContext(() => component.setup(props, {expose: vi.fn(), emit: vi.fn()}))
 }
 
 async function addBoth(expected) {

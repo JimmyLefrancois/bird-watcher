@@ -64,6 +64,7 @@
     />
     Synchronisation terminée
   </div>
+  <slot v-else />
 </template>
 
 <script setup>

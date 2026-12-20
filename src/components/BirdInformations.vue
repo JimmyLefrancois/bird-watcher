@@ -2,23 +2,25 @@
   <td
     :colspan="columns.length"
   >
-    <div class="d-flex">
+    <div class="individual">
       <p class="d-flex align-center">
         {{ sightingTime(bird.date) }}
       </p>
       <v-btn
-        density="comfortable"
+        size="44"
         icon="mdi-gender-male"
+        aria-label="Mâle"
+        :aria-pressed="bird.gender === 'male'"
         :color="bird.gender === 'male' ? 'themeDarkGreenColor' : 'white'"
         @click="setGender('male', bird)"
-        class="mx-2"
       />
       <v-btn
-        density="comfortable"
+        size="44"
         icon="mdi-gender-female"
+        aria-label="Femelle"
+        :aria-pressed="bird.gender === 'female'"
         :color="bird.gender === 'female' ? 'themeDarkGreenColor' : 'white'"
         @click="setGender('female', bird)"
-        class="mr-2"
       />
       <AddCommentaireToBird
         :bird="bird"
@@ -74,5 +76,15 @@ function setGender(gender, bird) {
 </script>
 
 <style scoped>
-
+.individual {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px 4px 0;
+}
+.individual p { margin-right: auto; }
+@media (max-width: 440px) {
+  .individual p { flex-basis: 100%; }
+}
 </style>

@@ -3,8 +3,10 @@
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
-        color="red"
-        density="comfortable"
+        aria-label="Retirer cet oiseau"
+        color="error"
+        variant="text"
+        size="44"
         icon="mdi-delete"
       />
     </template>

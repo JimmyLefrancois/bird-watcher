@@ -1,6 +1,7 @@
 export const birdHeaders = [
   {title: 'Nom', key: 'id'},
-  {title: 'Compteur', key: 'count'}
+  {title: 'Total', key: 'count', width: 90},
+  {key: 'data-table-expand', width: 48, sortable: false}
 ]
 
 function normalize(text) {

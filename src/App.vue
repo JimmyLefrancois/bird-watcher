@@ -3,10 +3,11 @@
   <v-app style="background-image: url('/background.jpg');">
     <v-container :fluid="true">
       <v-app-bar
-        color="themeLightgreenColor"
-        image="/green-background.jpg"
+        :color="countingRoute ? 'themeDarkGreenColor' : 'themeLightgreenColor'"
+        :image="countingRoute ? undefined : '/green-background.jpg'"
       >
         <v-app-bar-nav-icon
+          aria-label="Menu"
           variant="text"
           @click.stop="drawer = !drawer"
         />
@@ -92,7 +93,7 @@
           md="6"
         >
           <ReloadPWa />
-          <ObservationSync v-if="currentUser" />
+          <ObservationSync v-if="currentUser && !countingRoute" />
           <AnonymousInformations
             v-if="currentUser && currentUser.isAnonymous"
             :key="userKey"
@@ -109,7 +110,7 @@
 </template>
 
 <script setup>
-import {onScopeDispose, ref, watch} from "vue";
+import {computed, onScopeDispose, ref, watch} from "vue";
 import router from "@/router"
 import {useUsersStore} from "@/store/users";
 import {useGeolocationStore} from "@/store/geolocation";
@@ -128,6 +129,7 @@ const { watchPosition, stopWatching } = geolocationStore
 const userStore = useUsersStore()
 const {currentUser, userKey} = storeToRefs(userStore)
 const drawer = ref(false)
+const countingRoute = computed(() => router.currentRoute.value.name === 'nouvelle-observation')
 
 const {fetchUser, logout} = userStore
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
