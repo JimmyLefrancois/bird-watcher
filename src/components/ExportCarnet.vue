@@ -9,7 +9,8 @@
       </summary>
       <p>En ligne, le carnet est relu sur le serveur. Hors connexion, la copie disponible peut être incomplète. Les notes et noms de lieux restent visibles.</p>
       <v-checkbox
-        v-model="gps" :disabled="busy"
+        v-model="gps"
+        :disabled="busy"
         label="Inclure les coordonnées GPS"
         hide-details
       />
