@@ -56,6 +56,14 @@
           :to="{'name': 'mes-lieux-d-observation'}"
           prepend-icon="mdi-map-marker-multiple"
         />
+        <v-list-subheader>À propos</v-list-subheader>
+        <v-list-item
+          v-for="page in pages"
+          :key="page.path"
+          :title="page.title"
+          :to="page.path"
+          @click="drawer = false"
+        />
         <v-list-subheader>Mon compte</v-list-subheader>
         <template v-if="!currentUser || currentUser.isAnonymous">
           <v-list-item
@@ -111,6 +119,20 @@
             >
               {{ router.currentRoute.value.meta.title }}
             </h1>
+            <nav
+              v-if="['connexion', 'creer-mon-compte'].includes(routeName)"
+              class="paper d-flex flex-wrap justify-space-around pa-2"
+              aria-label="Informations sur le service"
+            >
+              <router-link
+                v-for="page in pages"
+                :key="page.path"
+                :to="page.path"
+                class="pa-2 text-primary"
+              >
+                {{ page.title }}
+              </router-link>
+            </nav>
             <router-view
               v-if="currentUser || !router.currentRoute.value.meta.requiresAuth"
               :key="currentUser?.uid"
@@ -144,6 +166,7 @@
 </template>
 
 <script setup>
+import {pages} from '@/conf/legal'
 import {computed, onScopeDispose, ref, watch} from "vue";
 import router from "@/router"
 import {useObservationsStore} from '@/store/observations'
