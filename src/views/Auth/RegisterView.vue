@@ -4,6 +4,11 @@
       Vos identifiants
     </v-card-title>
     <v-card-text>
+      <p class="mb-2">
+        Votre adresse permet la connexion et la récupération du compte.
+        Le carnet reste privé. Si vous êtes invité, cette inscription conserve vos relevés.
+      </p>
+      <FamilyNotice />
       <v-form
         @submit.prevent="registerUser"
         class="mt-3"
@@ -62,6 +67,7 @@
 </template>
 
 <script setup>
+import FamilyNotice from '@/components/FamilyNotice.vue'
 import {required, minLength, email, helpers} from "@vuelidate/validators"
 import {ref} from 'vue'
 import {useVuelidate} from "@vuelidate/core"
