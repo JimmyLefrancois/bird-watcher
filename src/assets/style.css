@@ -1,3 +1,5 @@
+@import './fonts/roboto.css';
+
 /* Les libellés de champ restent lisibles sur le fond clair de Vuetify. */
 .v-application .v-input .v-messages,
 .v-application .v-input .v-counter,
