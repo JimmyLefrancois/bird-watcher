@@ -1,7 +1,7 @@
 import {defineStore} from "pinia";
 import {auth} from '@/conf/firebase'
 import {ref} from "vue";
-import { deleteUser, sendPasswordResetEmail } from "firebase/auth";
+import { sendPasswordResetEmail } from "firebase/auth";
 
 import {
   EmailAuthProvider,
@@ -71,10 +71,6 @@ export const useUsersStore = defineStore('users', () => {
     setCurrentUser(result.user)
   }
 
-  async function removeAccount() {
-    const user = auth.currentUser
-    await deleteUser(user)
-  }
 
   async function linkAnonymousAccountToCreatedAccount(user) {
     const guest = auth.currentUser
@@ -93,6 +89,6 @@ export const useUsersStore = defineStore('users', () => {
 
   return {
     guestExit, confirmGuestExit, answerGuestExit,
-    currentUser, loginWithEmail, loginAsAnonymous, fetchUser, createAccount, logout, userKey, removeAccount, linkAnonymousAccountToCreatedAccount, resetPassword
+    currentUser, loginWithEmail, loginAsAnonymous, fetchUser, createAccount, logout, userKey, linkAnonymousAccountToCreatedAccount, resetPassword
   }
 })
