@@ -138,24 +138,31 @@
             >
               {{ router.currentRoute.value.meta.title }}
             </h1>
-            <nav
-              v-if="['connexion', 'creer-mon-compte'].includes(routeName)"
-              class="paper d-flex flex-wrap justify-space-around pa-2"
-              aria-label="Informations sur le service"
-            >
-              <router-link
-                v-for="page in pages"
-                :key="page.path"
-                :to="page.path"
-                class="pa-2 text-primary"
-              >
-                {{ page.title }}
-              </router-link>
-            </nav>
             <router-view
               v-if="currentUser || !router.currentRoute.value.meta.requiresAuth"
               :key="currentUser?.uid"
             />
+            <footer
+              v-if="['connexion', 'creer-mon-compte'].includes(routeName)"
+              class="auth-footer"
+            >
+              <nav aria-label="Informations sur le service">
+                <router-link
+                  v-for="page in pages"
+                  :key="page.path"
+                  :to="page.path"
+                  :aria-label="page.path === '/conditions-utilisation' ? page.title + ' (CGU)' : page.title"
+                >
+                  <template v-if="page.path === '/conditions-utilisation'">
+                    <span class="d-sm-none">CGU</span>
+                    <span class="d-none d-sm-inline">{{ page.title }}</span>
+                  </template>
+                  <template v-else>
+                    {{ page.title }}
+                  </template>
+                </router-link>
+              </nav>
+            </footer>
           </v-col>
         </v-row>
       </v-container>
@@ -246,3 +253,28 @@ watch(() => currentUser.value?.uid, (uid, previous) => {
 })
 
 </script>
+
+<style scoped>
+.auth-footer {
+  margin-top: 16px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.auth-footer nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(8px, 3vw, 20px);
+}
+.auth-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #48562c;
+  font-size: 0.8125rem;
+  text-underline-offset: 3px;
+}
+@media (max-width: 359px) {
+  .auth-footer a { font-size: 0.75rem; }
+}
+</style>
