@@ -26,15 +26,23 @@
   </v-card>
   <v-card
     :to="{name: 'mes-observations'}"
-    class="mt-4 pa-4"
+    class="mt-4"
     rounded="lg"
   >
-    <h2 class="text-h6">
-      <v-icon icon="mdi-history" /> Mes observations
-    </h2>
-    <p v-if="history">
-      {{ history.length }} {{ history.length > 1 ? 'sorties terminées' : 'sortie terminée' }}
-    </p>
+    <div class="journal-link">
+      <v-icon icon="mdi-book-open-page-variant-outline" />
+      <h2 class="text-h6">
+        Mes observations
+      </h2>
+      <span
+        v-if="history"
+        class="journal-count"
+      >
+        {{ history.length }}
+        <span class="d-sr-only">{{ history.length > 1 ? 'sorties terminées' : 'sortie terminée' }}</span>
+      </span>
+      <v-icon icon="mdi-chevron-right" />
+    </div>
   </v-card>
 </template>
 
@@ -48,4 +56,26 @@ const {currentObservationListItem: trip, endedObservations: history} = storeToRe
 <style scoped>
 .place { overflow-wrap: anywhere; }
 h2 { color: rgb(var(--v-theme-themeDarkGreenColor)); }
+.journal-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px 14px;
+  color: rgb(var(--v-theme-themeDarkGreenColor));
+}
+.journal-link h2 { flex: 1; min-width: 0; }
+.journal-count {
+  min-width: 2rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(var(--v-theme-themeLightgreenColor));
+  color: rgb(var(--v-theme-on-themeLightgreenColor));
+  font: 600 0.9375rem/1.4 Roboto, sans-serif;
+  text-align: center;
+}
+@media (max-width: 374px) {
+  .journal-link { gap: 6px; padding-inline: 10px; }
+  .journal-link h2.text-h6 { font-size: 1.125rem !important; }
+}
 </style>

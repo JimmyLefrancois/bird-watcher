@@ -23,22 +23,13 @@
           Votre compte invité.
         </v-card-title>
         <v-card-text>
-          <p>
-            Nous sommes ravis de vous compter parmi nos utilisateurs ! <br> <br>
-            Actuellement, vous utilisez notre application en tant qu'invité, ce qui vous permet de profiter
-            pleinement de toutes les fonctionnalités disponibles.
+          <p class="mb-3">
+            Ce carnet est enregistré en ligne sous un identifiant invité. Vous pouvez perdre
+            l’accès en changeant d’appareil ou en quittant cette session.
+            Après 12 mois sans activité, il pourra être supprimé.
+            Créez votre compte ici pour conserver vos relevés.
           </p>
-          <br>
-          <p>
-            Cependant, pour assurer la sauvegarde et la conservation de vos données existantes, nous vous recommandons
-            de créer un compte utilisateur.<br> <br> Toutes les informations que vous avez
-            déjà enregistrées seront conservées.
-          </p>
-          <br>
-          <p>
-            Créer un compte ne prend que quelques instants et vous permettra de retrouver vos données sur différents
-            appareils.
-          </p>
+          <FamilyNotice />
           <v-btn
             @click="isActive.value = false"
             color="themeDarkGreenColor"
@@ -63,3 +54,7 @@
     </template>
   </v-dialog>
 </template>
+
+<script setup>
+import FamilyNotice from '@/components/FamilyNotice.vue'
+</script>

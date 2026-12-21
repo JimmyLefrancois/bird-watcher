@@ -70,6 +70,13 @@
       v-if="!currentUser"
       class="pt-1"
     >
+      <p class="mb-2">
+        En invité, vos sorties et vos lieux sont synchronisés en ligne sous un identifiant,
+        sans adresse e-mail. Vous pouvez perdre l’accès en quittant la session.
+        Créez un compte depuis celle-ci pour conserver vos sorties.
+        Après 12 mois sans activité, un carnet invité pourra être supprimé.
+      </p>
+      <FamilyNotice />
       <v-btn
         :loading="userLoader"
         :disabled="userLoader"
@@ -84,6 +91,7 @@
 </template>
 
 <script setup>
+import FamilyNotice from '@/components/FamilyNotice.vue'
 import {required, email, helpers} from "@vuelidate/validators"
 import {ref} from 'vue'
 import {useVuelidate} from "@vuelidate/core";

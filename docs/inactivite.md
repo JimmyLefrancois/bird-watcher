@@ -1,0 +1,13 @@
+# Revue privée de l’inactivité
+
+Aucun planificateur payant ni secret dans le navigateur. Faire une revue manuelle mensuelle, puis inscrire chaque échéance au calendrier privé. Prévoir un second contrôle le jour même avant toute décision. La fonction revoir dans admin/inactivite.mjs calcule des propositions sans accès au réseau. Les dates sont en millisecondes UTC. Elle ne supprime jamais de compte.
+
+- Invité, revue après 12 mois afin de couvrir un cycle saisonnier. Prévenir avant l’ouverture de la session et rappeler le risque de perte d’accès. Inscrit, revue après 5 ans pour permettre un suivi naturaliste pluriannuel. Réévaluer annuellement la proportionnalité et documenter les exceptions.
+- Utiliser comme minimum la plus récente des activités avérées, création, liaison, interaction confirmée par le titulaire, connexion Auth et mise à jour serveur d’un document. Un renouvellement de session peut signaler une activité et justifie de suspendre en cas de doute. Une absence de données ou une ancienne date de relevé ne prouve rien. Vérifier les sessions persistantes, les périodes hors ligne, l’opposition et les demandes en cours. Tant que les activités non observables restent incertaines, laisser incertain à true. Ne pas traiter les anciens comptes sans historique fiable. Pas de nouvelle télémétrie.
+- Relever le type et l’activité de nouveau lors de chaque revue. En cas de retour ou de conversion, annuler le dossier et recalculer. Les invités sans moyen fiable de vérifier l’inactivité restent en attente. Documenter une date de réexamen.
+- Pour les inscrits envoyer manuellement le préavis depuis la boîte dédiée à J−30. Reporter d’autant tout envoi tardif. Conserver la date réelle et le résultat. Un rebond ou une délivrance incertaine suspend la procédure. Ne jamais interpréter un silence comme une preuve d’inactivité. Donner accès à la conservation et à l’export.
+- Si la revue finale justifie l’effacement, faire une seconde vérification humaine et suivre le contrôle d’accès et la purge du guide d’effacement. Ne pas inventer une demande volontaire à la place du titulaire.
+
+> Votre carnet Plumes en vue semble inactif. Nous envisageons sa suppression le [date et heure]. Pour le conserver, répondez à ce message ou reprenez votre activité et confirmez-nous votre retour. Vous pouvez exporter vos données avant cette date. Nous ne demanderons jamais votre mot de passe.
+
+Une automatisation future suppose une preuve d’activité fiable, des accès restreints, un suivi de délivrance et une gestion des échecs. Ces conditions ne sont pas garanties gratuitement. N’activer ni facturation ni envoi automatique.

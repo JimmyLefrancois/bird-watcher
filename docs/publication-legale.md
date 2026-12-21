@@ -1,0 +1,3 @@
+# Relecture avant diffusion
+
+Vérifier l’identité de l’entité contractante et de l’hébergeur effectif sur les projets, ses coordonnées, les garanties de transfert à décrire, les bases et les durées réellement appliquées, le prestataire de messagerie, les crédits et la date de version. Distinguer Google LLC fournisseur technique de l’éventuel cocontractant européen. Ne pas publier de coordonnées privées supplémentaires sans validation. Contrôler les quatre URL en visite directe, sans session, en invité et avec un compte. Publier avec les correctifs de mesure, de polices et de GPS. Confirmer les conditions d’application du régime des éditeurs non professionnels et du parcours familial.

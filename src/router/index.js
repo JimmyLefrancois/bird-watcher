@@ -2,7 +2,13 @@ import {createRouter, createWebHistory} from 'vue-router'
 import { getCurrentUser } from '@/conf/firebase'
 import {useHead} from "@unhead/vue";
 
+import {pages} from '@/conf/legal'
+
 const routes = [
+  ...pages.map(({path, title}) => ({
+    path, name: path.slice(1), meta: {title, publicNotice: true},
+    component: () => import('@/views/LegalPage.vue')
+  })),
   {
     path: '/',
     name: 'accueil',
@@ -70,6 +76,12 @@ const routes = [
     meta: { title: 'Gestion de mon compte'},
   },
   {
+    path: '/suppression-compte',
+    name: 'suppression-compte',
+    component: () => import('@/views/DeletionPage.vue'),
+    meta: { title: 'Supprimer mon compte', publicNotice: true }
+  },
+  {
     path: "/:catchAll(.*)",
     name: "notFound",
     component: () => import('@/views/NotFoundView.vue'),
@@ -89,6 +101,7 @@ router.beforeEach(async (to) => {
   useHead({
     title: `${to?.meta?.title} - Plumes en vue` || 'Plumes en vue'
   })
+  if (to.meta.publicNotice) return
   const currentUser = await getCurrentUser();
   if (to.meta.requiresAuth && !currentUser) {
     return {
