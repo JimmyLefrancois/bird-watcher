@@ -44,11 +44,9 @@
       <v-icon icon="mdi-chevron-right" />
     </div>
   </v-card>
-  <ExportCarnet />
 </template>
 
 <script setup>
-import ExportCarnet from '@/components/ExportCarnet.vue'
 import {storeToRefs} from 'pinia'
 import {useObservationsStore} from '@/store/observations'
 import LocationName from '@/components/LocationName.vue'
