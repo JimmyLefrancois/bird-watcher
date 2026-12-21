@@ -36,9 +36,11 @@
       {{ history.length }} {{ history.length > 1 ? 'sorties terminées' : 'sortie terminée' }}
     </p>
   </v-card>
+  <ExportCarnet />
 </template>
 
 <script setup>
+import ExportCarnet from '@/components/ExportCarnet.vue'
 import {storeToRefs} from 'pinia'
 import {useObservationsStore} from '@/store/observations'
 import LocationName from '@/components/LocationName.vue'
