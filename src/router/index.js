@@ -70,6 +70,12 @@ const routes = [
     meta: { title: 'Gestion de mon compte'},
   },
   {
+    path: '/suppression-compte',
+    name: 'suppression-compte',
+    component: () => import('@/views/DeletionPage.vue'),
+    meta: { title: 'Supprimer mon compte', publicNotice: true }
+  },
+  {
     path: "/:catchAll(.*)",
     name: "notFound",
     component: () => import('@/views/NotFoundView.vue'),

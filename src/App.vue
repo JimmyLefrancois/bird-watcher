@@ -57,6 +57,11 @@
           prepend-icon="mdi-map-marker-multiple"
         />
         <v-list-subheader>Mon compte</v-list-subheader>
+        <v-list-item
+          title="Supprimer mon compte"
+          to="/suppression-compte"
+          @click="drawer = false"
+        />
         <template v-if="!currentUser || currentUser.isAnonymous">
           <v-list-item
             @click="drawer = false"
