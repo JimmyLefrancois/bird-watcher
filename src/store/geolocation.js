@@ -1,12 +1,19 @@
 import {defineStore} from 'pinia'
 import {ref} from 'vue'
-import {useStorage} from '@vueuse/core'
+// Grille de 100 m environ. La longitude utilise la latitude déjà arrondie.
+export function approximatePosition(latitude, longitude) {
+  const bands = Math.round(90 * 111320 / 100)
+  const lat = Math.round(latitude * bands / 90) * 90 / bands
+  const cells = Math.round(360 * 111320 * Math.cos(lat * Math.PI / 180) / 100)
+  const lon = cells ? Math.round((longitude + 180) * cells / 360) * 360 / cells - 180 : 0
+  return {latitude: lat, longitude: lon}
+}
 
 export const useGeolocationStore = defineStore('geolocation', () => {
   const status = ref('off')
   const coordinates = ref(null)
   const isUsingGeolocation = ref(false)
-  const disabled = useStorage('geolocationDisabled', false)
+  const precision = ref(null)
   // L'identifiant fourni par le navigateur ne vaut que pour cette page.
   let watchId = null
   let generation = 0
@@ -15,21 +22,22 @@ export const useGeolocationStore = defineStore('geolocation', () => {
     status.value = reason
     generation++
     if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+    precision.value = null
     watchId = null
     coordinates.value = null
     isUsingGeolocation.value = false
   }
 
   function stopWatching() {
-    disabled.value = true
     clearPosition()
   }
 
-  function watchPosition() {
+  function watchPosition(mode) {
+    if (!['approximate', 'precise'].includes(mode)) return
     if (isUsingGeolocation.value) return
     if (!navigator.geolocation) return clearPosition('unavailable')
     status.value = 'waiting'
-    disabled.value = false
+    precision.value = mode
     const current = ++generation
     isUsingGeolocation.value = true
     try {
@@ -37,7 +45,10 @@ export const useGeolocationStore = defineStore('geolocation', () => {
         if (current !== generation) return
         const valid = Number.isFinite(coords?.latitude) && Math.abs(coords.latitude) <= 90 &&
           Number.isFinite(coords.longitude) && Math.abs(coords.longitude) <= 180
-        coordinates.value = valid ? coords : null
+        coordinates.value = valid
+          ? mode === 'approximate' ? approximatePosition(coords.latitude, coords.longitude)
+            : {latitude: coords.latitude, longitude: coords.longitude}
+          : null
         status.value = valid ? 'ready' : 'unavailable'
       }, error => {
         if (current !== generation) return
@@ -51,16 +62,5 @@ export const useGeolocationStore = defineStore('geolocation', () => {
     }
   }
 
-  async function resumeIfGranted() {
-    if (!navigator.permissions?.query || disabled.value) return
-    try {
-      const permission = await navigator.permissions.query({name: 'geolocation'})
-      if (permission.state === 'granted' && generation === 0) watchPosition()
-    } catch {
-      // Certains navigateurs ne permettent que l'activation manuelle.
-    }
-  }
-
-  resumeIfGranted()
-  return {status, watchPosition, coordinates, stopWatching, isUsingGeolocation}
+  return {status, watchPosition, coordinates, stopWatching, isUsingGeolocation, precision}
 })

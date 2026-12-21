@@ -78,13 +78,12 @@
             prepend-icon="mdi-logout"
           />
           <v-list-item>
-            <v-switch
-              color="primary"
-              :model-value="isUsingGeolocation"
-              label="Géolocalisation"
-              hide-details
-              @update:model-value="changePermission"
+            <GeoLocation
+              v-if="activeTrip"
+              :key="userKey"
+              in-menu
             />
+            <span v-else>GPS disponible pendant une sortie</span>
           </v-list-item>
         </template>
       </v-list>
@@ -148,6 +147,7 @@ import {computed, onScopeDispose, ref, watch} from "vue";
 import router from "@/router"
 import {useObservationsStore} from '@/store/observations'
 import {useUsersStore} from "@/store/users";
+import GeoLocation from '@/components/GeoLocation.vue'
 import {useGeolocationStore} from "@/store/geolocation";
 import {storeToRefs} from "pinia";
 import AnonymousInformations from "@/views/AnonymousInformations";
@@ -158,8 +158,6 @@ import GuestExitDialog from "@/components/Dialogs/GuestExitDialog.vue"
 import ObservationSync from "@/components/ObservationSync.vue"
 
 const geolocationStore = useGeolocationStore()
-const { isUsingGeolocation } = storeToRefs(geolocationStore)
-const { watchPosition, stopWatching } = geolocationStore
 
 const userStore = useUsersStore()
 const {currentUser, userKey} = storeToRefs(userStore)
@@ -171,13 +169,8 @@ const countingRoute = computed(() => router.currentRoute.value.name === 'nouvell
 const {fetchUser, logout} = userStore
 const {updateSnackbar, errorSnackbar} = useSnackbarStore()
 
-function changePermission(value) {
-  if (value) {
-    watchPosition()
-  } else {
-    stopWatching()
-  }
-}
+watch([userKey, activeTrip], () => geolocationStore.stopWatching(), {flush: 'sync'})
+onScopeDispose(() => geolocationStore.stopWatching())
 
 async function logoutUser() {
   // Laisser le formulaire confirmer le départ avant de perdre la session.

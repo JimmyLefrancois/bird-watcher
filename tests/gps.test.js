@@ -38,6 +38,7 @@ beforeEach(() => {
   store = useObservationsStore()
   vi.spyOn(store, "updateBirdsListFromCurrentObservation")
   gps = useGeolocationStore()
+  gps.watchPosition('precise')
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -62,7 +63,7 @@ async function addBoth(expected) {
 
 it('accepte les deux saisies avant la première position', async () => {
   expect(gps.isUsingGeolocation).toBe(true)
-  gps.watchPosition()
+  gps.watchPosition('precise')
   expect(navigator.geolocation.watchPosition).toHaveBeenCalledTimes(1)
   await addBoth()
   success({latitude: 1, longitude: 2})
@@ -112,4 +113,24 @@ it('distingue délai, acquisition tardive et retrait sans modifier les relevés'
   failure(1)
   expect(gps.status).toBe('denied')
   expect(gps.coordinates).toBeNull()
+})
+
+it('ne reprend pas le GPS malgré une permission accordée', async () => {
+  setActivePinia(createPinia())
+  const fresh = useGeolocationStore()
+  await nextTick()
+  expect(fresh.isUsingGeolocation).toBe(false)
+  expect(navigator.geolocation.watchPosition).toHaveBeenCalledTimes(1)
+})
+
+it.each([5.123456, 56.123456])('réduit les deux coordonnées avant les deux ajouts à %s degrés', async latitude => {
+  gps.stopWatching()
+  gps.watchPosition('approximate')
+  const longitude = 2.123456
+  success({latitude, longitude, accuracy: 3})
+  expect(gps.coordinates.latitude).not.toBe(latitude)
+  expect(gps.coordinates.longitude).not.toBe(longitude)
+  expect(Math.abs(latitude - gps.coordinates.latitude) * 111320).toBeLessThan(51)
+  expect(Math.abs(longitude - gps.coordinates.longitude) * 111320 * Math.cos(latitude * Math.PI / 180)).toBeLessThan(51)
+  await addBoth(gps.coordinates)
 })
