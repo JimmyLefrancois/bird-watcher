@@ -27,7 +27,9 @@
       location="left"
     >
       <v-list
+        v-model:opened="openSections"
         aria-label="Navigation principale"
+        open-strategy="single"
         :nav="true"
         density="compact"
       >
@@ -56,49 +58,62 @@
           :to="{'name': 'mes-lieux-d-observation'}"
           prepend-icon="mdi-map-marker-multiple"
         />
-        <v-list-subheader>À propos</v-list-subheader>
-        <v-list-item
-          v-for="page in pages"
-          :key="page.path"
-          :title="page.title"
-          :to="page.path"
-          @click="drawer = false"
-        />
-        <v-list-subheader>Mon compte</v-list-subheader>
-        <v-list-item
-          title="Supprimer mon compte"
-          to="/suppression-compte"
-          @click="drawer = false"
-        />
-        <template v-if="!currentUser || currentUser.isAnonymous">
-          <v-list-item
-            @click="drawer = false"
-            title="Me connecter"
-            :to="{'name': 'connexion'}"
-            prepend-icon="mdi-account"
+        <v-list-item v-if="currentUser && activeTrip">
+          <GeoLocation
+            :key="userKey"
+            in-menu
           />
+        </v-list-item>
+        <v-divider class="my-2" />
+        <v-list-group value="compte">
+          <template #activator="{ props, isOpen }">
+            <v-list-item
+              v-bind="props"
+              title="Mon compte"
+              prepend-icon="mdi-account-outline"
+              :aria-expanded="isOpen"
+            />
+          </template>
+          <template v-if="!currentUser || currentUser.isAnonymous">
+            <v-list-item
+              title="Me connecter"
+              :to="{ name: 'connexion' }"
+              @click="drawer = false"
+            />
+            <v-list-item
+              title="Créer mon compte"
+              :to="{ name: 'creer-mon-compte' }"
+              @click="drawer = false"
+            />
+          </template>
           <v-list-item
-            @click="drawer = false"
-            title="Créer mon compte"
-            :to="{'name': 'creer-mon-compte'}"
-            prepend-icon="mdi-account-plus"
-          />
-        </template>
-        <template v-if="currentUser">
-          <v-list-item
+            v-if="currentUser"
             title="Me déconnecter"
             @click="logoutUser"
-            prepend-icon="mdi-logout"
           />
-          <v-list-item>
-            <GeoLocation
-              v-if="activeTrip"
-              :key="userKey"
-              in-menu
+          <v-list-item
+            title="Supprimer mon compte"
+            to="/suppression-compte"
+            @click="drawer = false"
+          />
+        </v-list-group>
+        <v-list-group value="a-propos">
+          <template #activator="{ props, isOpen }">
+            <v-list-item
+              v-bind="props"
+              title="À propos"
+              prepend-icon="mdi-information-outline"
+              :aria-expanded="isOpen"
             />
-            <span v-else>GPS disponible pendant une sortie</span>
-          </v-list-item>
-        </template>
+          </template>
+          <v-list-item
+            v-for="page in pages"
+            :key="page.path"
+            :title="page.title"
+            :to="page.path"
+            @click="drawer = false"
+          />
+        </v-list-group>
       </v-list>
     </v-navigation-drawer>
     <GuestExitDialog />
@@ -192,6 +207,10 @@ const {currentUser, userKey} = storeToRefs(userStore)
 const routeName = computed(() => router.currentRoute.value.name)
 const { currentObservation: activeTrip } = storeToRefs(useObservationsStore())
 const drawer = ref(false)
+const openSections = ref([])
+watch(drawer, visible => {
+  if (visible) openSections.value = []
+})
 const countingRoute = computed(() => router.currentRoute.value.name === 'nouvelle-observation')
 
 const {fetchUser, logout} = userStore
